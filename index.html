@@ -211,7 +211,6 @@
             </div>
             
                 <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-                    <span id="current-category-desc">正在檢視：<strong>娃娃 / 吊飾</strong></span>
                     <span class="text-emerald-700 font-medium flex items-center space-x-1">
                         <i class="ph ph-check-circle"></i>
                     </span>
@@ -855,16 +854,18 @@
         }
 
         function updateCategoryBadges() {
-            const counts = { doll: 0, keychain: 0, decor: 0, home: 0 };
+            const counts = { all: productsDatabase.length, doll: 0, keychain: 0, decor: 0, home: 0 };
             productsDatabase.forEach(p => {
                 if (counts[p.category] !== undefined) counts[p.category]++;
             });
+            const allBadge = document.getElementById('badge-count-all');
+            if (allBadge) allBadge.innerText = counts.all;
             document.getElementById('badge-count-doll').innerText = counts.doll;
             document.getElementById('badge-count-keychain').innerText = counts.keychain;
             document.getElementById('badge-count-decor').innerText = counts.decor;
             document.getElementById('badge-count-home').innerText = counts.home;
         }
-
+        
         function switchCardImage(prodName, newIndex) {
             const prod = productsDatabase.find(p => p.name === prodName);
             if (!prod) return;
