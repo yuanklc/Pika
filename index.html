@@ -899,7 +899,8 @@
 
             // 2. 依分類、現貨/預購模式、關鍵字過濾
             const filtered = indexedProducts.filter(item => {
-                const matchCat = item.category === activeCategory;
+                // ✅ 加上 activeCategory === 'all' 放行全部商品
+                const matchCat = (activeCategory === 'all') || (item.category === activeCategory);
                 const matchType = (typeFilter === 'all') || (item.type === typeFilter);
                 const matchSearch = item.name.toLowerCase().includes(searchVal) || item.description.toLowerCase().includes(searchVal);
                 return matchCat && matchType && matchSearch;
@@ -1872,7 +1873,7 @@
                 if (savedBuyer.storeName) document.getElementById('cust-store').value = savedBuyer.storeName;
             } catch (e) {}
 
-            selectCategory('doll');
+            selectCategory('all');
             updateCategoryBadges();
             updateCartUI();
             syncProductsFromSheet();
