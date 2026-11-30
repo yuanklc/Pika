@@ -907,8 +907,17 @@
                 return matchCat && matchType && matchSearch;
             });
 
-            // 3. 依所選條件排序
+            // 3. 依所選條件排序（已售完商品一律自動排到最後面）
             filtered.sort((a, b) => {
+                const aSoldOut = getRemainingStock(a) <= 0;
+                const bSoldOut = getRemainingStock(b) <= 0;
+
+                // 只要其中一個已售完，就將已售完的往後推
+                if (aSoldOut !== bSoldOut) {
+                    return aSoldOut ? 1 : -1;
+                }
+
+                // 同為「有庫存」或同為「已售完」時，再依選擇的條件排序
                 if (sortFilter === 'newest') {
                     return b._listOrder - a._listOrder; // 試算表越後面新增的排越前面
                 } else if (sortFilter === 'oldest') {
