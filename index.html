@@ -839,7 +839,8 @@
     <script>
         // 👇 已填入你的 Google Apps Script (/exec) 網址與共用 7-11 賣貨便賣場網址
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxhcuPL99aT5FRGvnlWw7-hsu-HQQOJGIHey4nB5wfRZrYlfHSETxMmE4BMxYBeEfE/exec';
-        const DEFAULT_MYSHIP_URL = 'https://myship.7-11.com.tw/cart/easy/GM2612020543239';
+        const MYSHIP_INSTOCK_URL = "https://myship.7-11.com.tw/cart/easy/GM2612020543239";
+        const MYSHIP_PREORDER_URL = "https://myship.7-11.com.tw/general/detail/GM2508203564365";
 
         let productsDatabase = [];
         let isProductsLoading = true;
@@ -1764,9 +1765,18 @@
         }
 
         // ==================== 7-11 賣貨便便利自填單確認框與預扣跳轉邏輯 ====================
+        const MYSHIP_INSTOCK_URL = "https://myship.7-11.com.tw/cart/easy/GM2612020543239";
+        const MYSHIP_PREORDER_URL = "https://myship.7-11.com.tw/general/detail/GM2508203564365";
+
         function closeMyshipConfirmModal() {
             document.getElementById('myship-confirm-modal').classList.add('hidden');
             pendingMyshipPayload = null;
+            // 重置確認按鈕文字，供下次使用
+            const confirmBtn = document.getElementById('myship-confirm-go-btn');
+            if (confirmBtn) {
+                confirmBtn.innerText = '確認預扣並前往賣貨便 ↗';
+                confirmBtn.disabled = false;
+            }
         }
 
         function recopyMyshipDetail() {
@@ -1783,8 +1793,9 @@
             const finance = calculateCartFinance();
 
             if (finance.effectiveMode === 'myship_direct') {
-                if (!myshipStoreUrl || !myshipStoreUrl.startsWith('http')) {
-                    showToast('⚠️ 賣家尚未設定賣貨便賣場連結，請改選「匯款」或聯繫 LINE@ 客服！');
+                // 改為檢查現貨自填單連結 MYSHIP_INSTOCK_URL
+                if (!MYSHIP_INSTOCK_URL || !MYSHIP_INSTOCK_URL.startsWith('http')) {
+                    showToast('⚠️ 賣家尚未設定現貨賣貨便連結，請改選「匯款」或聯繫 LINE@ 客服！');
                     return;
                 }
 
@@ -1797,6 +1808,7 @@
                     orderId: reserveOrderId,
                     orderDate: nowString,
                     clipboardText: clipboardText,
+                    reserved: false, // 標記尚未執行過後端預扣，避免買家二次點擊時重複扣庫存
                     cartItems: cart.map(i => ({ name: i.product.name, type: i.product.type, qty: i.quantity }))
                 };
 
@@ -1868,12 +1880,20 @@
             if (!pendingMyshipPayload) return;
 
             const goBtn = document.getElementById('myship-final-go-btn');
-            goBtn.disabled = true;
-            goBtn.innerHTML = `<i class="ph ph-spinner animate-spin text-base"></i><span>正在鎖定庫存...</span>`;
 
             try {
                 await navigator.clipboard.writeText(pendingMyshipPayload.clipboardText);
             } catch (clipErr) {}
+
+            // 若已經預扣完成（買家從賣貨便切回頁面再次點擊），直接重開賣場而不重複扣庫存
+            if (pendingMyshipPayload.reserved) {
+                showToast('📋 已重新複製明細，正在開啟賣貨便...');
+                window.open(MYSHIP_INSTOCK_URL, '_blank');
+                return;
+            }
+
+            goBtn.disabled = true;
+            goBtn.innerHTML = `<i class="ph ph-spinner animate-spin text-base"></i><span>正在鎖定庫存...</span>`;
 
             try {
                 if (googleSheetUrl && googleSheetUrl.includes('/exec')) {
@@ -1896,6 +1916,8 @@
                     }
                 }
 
+                // 標記已預扣，並更新前台庫存與清空購物車
+                pendingMyshipPayload.reserved = true;
                 cart.forEach(item => {
                     const targetProd = productsDatabase.find(p => p.name === item.product.name);
                     if (targetProd) {
@@ -1905,17 +1927,25 @@
                 cart = [];
                 updateCartUI();
                 renderProducts();
-                closeMyshipConfirmModal();
+
+                // 不呼叫 closeMyshipConfirmModal()，讓視窗保持開啟供買家返回核對與手動關閉
+                const shipNoteEl = document.getElementById('myship-confirm-ship-note');
+                if (shipNoteEl) {
+                    shipNoteEl.innerHTML = `<span class="text-emerald-700 font-bold">✅ 庫存已為您保留 30 分鐘（單號：${pendingMyshipPayload.orderId}）！</span><br>若剛才未貼上明細，可點上方「重新複製明細」；完成賣貨便下單後，請自行點擊右上角或下方按鈕關閉此視窗。`;
+                }
 
                 showToast('📋 已鎖定庫存並複製明細！請於賣貨便備註欄貼上');
-                window.open(myshipStoreUrl, '_blank');
+                window.open(MYSHIP_INSTOCK_URL, '_blank');
             } catch (err) {
-                closeMyshipConfirmModal();
                 showToast('⚠️ 連線異常，正在開啟賣貨便賣場...');
-                window.open(myshipStoreUrl, '_blank');
+                window.open(MYSHIP_INSTOCK_URL, '_blank');
             } finally {
                 goBtn.disabled = false;
-                goBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>確認前往 7-11 賣貨便下單</span>`;
+                if (pendingMyshipPayload && pendingMyshipPayload.reserved) {
+                    goBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>✅ 已預扣（再次開啟賣貨便下單）</span>`;
+                } else {
+                    goBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>確認前往 7-11 賣貨便下單</span>`;
+                }
             }
         }
 
