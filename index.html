@@ -111,7 +111,12 @@
             </div>
 
             <!-- 購物車與捷徑 -->
-            <div class="flex items-center space-x-2.5">
+            <div class="flex items-center space-x-2">
+                <button onclick="toggleFaqModal(true)" class="px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-amber-100 text-stone-700 hover:text-amber-900 text-xs font-bold transition flex items-center space-x-1" title="查看運費、到貨時程與下單說明">
+                    <i class="ph ph-book-open-text text-base text-amber-600"></i>
+                    <span class="hidden sm:inline">購物須知</span>
+                </button>
+
                 <a id="nav-line-link" href="https://line.me/R/ti/p/@730clyju" target="_blank" class="p-2 rounded-xl text-stone-700 hover:bg-stone-100 transition flex items-center space-x-1" title="前往 LINE@ 官方客服">
                     <i class="ph ph-chat-circle-dots text-2xl text-line"></i>
                 </a>
@@ -121,7 +126,6 @@
                     <span id="cart-count" class="absolute -top-1 -right-1 bg-amber-500 text-white text-[11px] font-black rounded-full w-5 h-5 flex items-center justify-center shadow">0</span>
                 </button>
             </div>
-        </div>
     </header>
 
     <!-- 主體內容 -->
@@ -202,6 +206,11 @@
                             <option value="price_desc">💎 價格：由高到低</option>
                         </select>
 
+                        <label class="inline-flex items-center space-x-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 cursor-pointer hover:bg-stone-100 select-none">
+                            <input type="checkbox" id="hide-soldout-filter" onchange="renderProducts()" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+                            <span>隱藏已售完</span>
+                        </label>
+                        
                         <div class="relative w-44 sm:w-52">
                             <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-stone-400"></i>
                             <input type="text" id="product-search" oninput="renderProducts()" placeholder="搜尋選品名稱..." class="w-full bg-stone-50 border border-stone-200 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-800">
@@ -627,6 +636,58 @@
         </div>
     </div>
 
+    <!-- 購物須知 / FAQ 彈窗 -->
+    <div id="faq-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm hidden" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-2.5 border-b border-stone-100">
+                <div class="flex items-center space-x-2">
+                    <i class="ph ph-book-open-text text-xl text-amber-600"></i>
+                    <h3 class="text-base font-bold text-stone-900 font-serif">Pika__Ann 購物須知 & 常見問題</h3>
+                </div>
+                <button onclick="toggleFaqModal(false)" class="p-1 rounded-lg text-stone-400 hover:text-stone-700">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs text-stone-700 leading-relaxed">
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 space-y-1">
+                    <div class="font-bold text-rose-800 flex items-center space-x-1.5">
+                        <i class="ph ph-chat-circle-dots text-base"></i>
+                        <span>Q1：為什麼下單送出後，一定要綁定 LINE@ 並傳送訂單編號？</span>
+                    </div>
+                    <p class="text-rose-950">
+                        由於 <strong>LINE 官方帳號系統限制，賣家無法透過電話或 ID 主動搜尋、加買家好友</strong>。您必須點擊完成頁按鈕加入官方帳號並傳送 <code class="bg-white px-1 rounded font-mono text-rose-800">PA-</code> 訂單編號，系統才能建立對話視窗，為您傳送<strong>匯款資訊、到貨通知與 7-11 賣貨便專屬下單連結</strong>（未綁定將無法通知出貨，視為下單未完成）。
+                    </p>
+                </div>
+
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-1">
+                    <div class="font-bold text-stone-900 flex items-center space-x-1.5">
+                        <i class="ph ph-truck text-base text-orange-600"></i>
+                        <span>Q2：運費與免運門檻怎麼計算？</span>
+                    </div>
+                    <ul class="list-disc pl-4 space-y-0.5 text-stone-600">
+                        <li><strong>7-11 賣貨便（貨到付款）</strong>：運費 NT$ 38，<strong>滿 NT$ 1,500 免運</strong>。</li>
+                        <li><strong>現貨匯款（7-11 純取貨）</strong>：運費 NT$ 60，<strong>滿 NT$ 2,000 免運</strong>（完成匯款並於 LINE 回報帳號後五碼後，由賣家直接建立純取貨寄件單）。</li>
+                    </ul>
+                </div>
+
+                <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-1">
+                    <div class="font-bold text-stone-900 flex items-center space-x-1.5">
+                        <i class="ph ph-airplane-tilt text-base text-amber-600"></i>
+                        <span>Q3：海外預購商品大約多久會到貨？</span>
+                    </div>
+                    <p class="text-stone-600">
+                        海外預購品項約於<strong>收單後 3 週</strong>空運抵台檢驗並寄出；抵台後系統將自動透過 LINE@ 推播 7-11 賣貨便下單卡片給您選擇取件門市。若遇海外現場缺貨或砍單，亦會第一時間透過 LINE@ 通知。
+                    </p>
+                </div>
+            </div>
+
+            <button onclick="toggleFaqModal(false)" class="w-full py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-bold transition">
+                我了解了，開始逛逛
+            </button>
+        </div>
+    </div>
+    
     <!-- 管理者密碼驗證彈窗 -->
     <div id="admin-auth-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm hidden">
         <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
@@ -657,20 +718,8 @@
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxhcuPL99aT5FRGvnlWw7-hsu-HQQOJGIHey4nB5wfRZrYlfHSETxMmE4BMxYBeEfE/exec';
         const DEFAULT_MYSHIP_URL = 'https://myship.7-11.com.tw/general/detail/GM2508203564365?fbclid=PAQ0xDSwMTy4FleHRuA2FlbQIxMQABp08VDelPETmNztCfd6ScZjaKON37rPywDcdbjG4kpDaHrfNNruR20BCt-Uzd_aem_bNz_GyenKc1vFu3u4DpABw';
 
-        let productsDatabase = [
-            {
-                name: 'Henteko Cute 熊寶寶抱枕',
-                category: 'doll',
-                categoryName: '娃娃/吊飾',
-                type: 'instock',
-                price: 600,
-                originalPrice: 650,
-                stock: 1,
-                image: 'https://placehold.co/500x500/fff7ed/9a3412?text=Henteko+Cute',
-                images: ['https://placehold.co/500x500/fff7ed/9a3412?text=Henteko+Cute'],
-                description: '日版，吊牌全新'
-            }
-        ];
+        let productsDatabase = [];
+        let isProductsLoading = true;
 
         const SHIPPING_FEE_MYSHIP = 38;
         const SHIPPING_FEE_BANK = 60;
@@ -890,6 +939,31 @@
 
         function renderProducts() {
             const grid = document.getElementById('products-grid');
+            if (isProductsLoading) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-stone-500 bg-white rounded-2xl border border-stone-200 space-y-2">
+                        <i class="ph ph-spinner animate-spin text-3xl text-amber-600"></i>
+                        <p class="text-xs font-medium">⏳ 正在連線最新選品庫存...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const searchVal = document.getElementById('product-search').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('type-filter').value;
+            const sortFilter = document.getElementById('sort-filter') ? document.getElementById('sort-filter').value : 'newest';
+            const hideSoldOut = document.getElementById('hide-soldout-filter') ? document.getElementById('hide-soldout-filter').checked : false;
+            grid.innerHTML = '';
+
+            const indexedProducts = productsDatabase.map((item, idx) => ({ ...item, _listOrder: idx }));
+
+            const filtered = indexedProducts.filter(item => {
+                const matchCat = (activeCategory === 'all') || (item.category === activeCategory);
+                const matchType = (typeFilter === 'all') || (item.type === typeFilter);
+                const matchSearch = item.name.toLowerCase().includes(searchVal) || item.description.toLowerCase().includes(searchVal);
+                const matchStock = !hideSoldOut || (getRemainingStock(item) > 0);
+                return matchCat && matchType && matchSearch && matchStock;
+            });
             const searchVal = document.getElementById('product-search').value.toLowerCase().trim();
             const typeFilter = document.getElementById('type-filter').value;
             const sortFilter = document.getElementById('sort-filter') ? document.getElementById('sort-filter').value : 'newest';
@@ -1741,19 +1815,29 @@
             syncProductsFromSheet();
         }
 
+        function toggleFaqModal(open) {
+            document.getElementById('faq-modal').classList.toggle('hidden', !open);
+        }
+
         async function syncProductsFromSheet() {
-            if (!googleSheetUrl || !googleSheetUrl.includes('/exec')) return;
+            if (!googleSheetUrl || !googleSheetUrl.includes('/exec')) {
+                isProductsLoading = false;
+                renderProducts();
+                return;
+            }
             try {
                 const syncUrl = googleSheetUrl + (googleSheetUrl.includes('?') ? '&' : '?') + 'action=getProducts';
                 const res = await fetch(syncUrl, { method: 'GET', redirect: 'follow' });
                 const data = await res.json();
-                if (data && data.status === 'success' && Array.isArray(data.products) && data.products.length > 0) {
+                if (data && data.status === 'success' && Array.isArray(data.products)) {
                     productsDatabase = data.products;
-                    updateCategoryBadges();
-                    renderProducts();
                 }
             } catch (err) {
-                console.warn("⚠️ 無法自動同步商品庫存，目前維持預設清單:", err);
+                console.warn("⚠️ 無法自動同步商品庫存:", err);
+            } finally {
+                isProductsLoading = false;
+                updateCategoryBadges();
+                renderProducts();
             }
         }
 
