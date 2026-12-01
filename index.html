@@ -451,7 +451,7 @@
         </div>
     </div>
 
-    <!-- 購物車彈窗（支援純現貨雙結帳分流、動態免運門檻、湊免運推薦與跳轉賣貨便自動預扣＋複製明細） -->
+    <!-- 購物車彈窗 -->
     <div id="cart-modal" class="fixed inset-0 z-50 overflow-hidden hidden" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-stone-900/50 backdrop-blur-sm transition-opacity" onclick="toggleCartModal(false)"></div>
         <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
@@ -477,7 +477,7 @@
                     </div>
                 </div>
 
-                <!-- 五、購物車「自動湊免運推薦」橫幅（差額 <= 450 元時自動出現） -->
+                <!-- 購物車「自動湊免運推薦」橫幅 -->
                 <div id="cart-upsell-box" class="hidden bg-amber-50/90 px-4 py-2.5 border-b border-amber-200/80 space-y-1.5">
                     <div class="text-[11px] font-bold text-amber-900 flex items-center space-x-1">
                         <i class="ph ph-sparkle text-amber-600"></i>
@@ -491,7 +491,6 @@
 
                 <!-- 購物車底部結算與結帳方式選擇 -->
                 <div class="p-4 border-t border-stone-200 bg-stone-50 space-y-3">
-                    <!-- 純現貨專屬：結帳方式選擇器 -->
                     <div id="instock-method-box" class="hidden space-y-1.5">
                         <div class="text-[11px] font-bold text-stone-700 flex items-center justify-between">
                             <span>⚡ 全館現貨，請選擇結帳方式：</span>
@@ -514,7 +513,6 @@
                         </div>
                     </div>
 
-                    <!-- 包含預購時的提示 -->
                     <div id="preorder-notice-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900">
                         ✈️ 購物車含海外預購品項，登記綁定 LINE@ 後，抵台將發送 <strong>7-11 賣貨便下單連結</strong>（滿 $1,500 免運）。
                     </div>
@@ -543,6 +541,57 @@
         </div>
     </div>
 
+    <!-- 7-11 賣貨便便利自填單跳轉前提醒確認框 -->
+    <div id="myship-confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm hidden" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 border-2 border-orange-500 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-2 border-b border-stone-100">
+                <div class="flex items-center space-x-2">
+                    <div class="w-7 h-7 rounded-lg bg-myship text-white flex items-center justify-center">
+                        <i class="ph ph-storefront text-base"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-stone-900">7-11 賣貨便「便利自填單」提醒</h3>
+                </div>
+                <button onclick="closeMyshipConfirmModal()" class="text-stone-400 hover:text-stone-700">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-orange-950">自填單應填「商品金額」：</span>
+                    <span id="myship-confirm-subtotal" class="text-base font-mono font-black text-myship">NT$ 0</span>
+                </div>
+                <p id="myship-confirm-ship-note" class="text-[11px] text-orange-800 leading-relaxed">
+                    ※ 請填入上方商品小計（不含運費），賣貨便系統結帳時會自動計算運費 NT$ 38（滿 $1,500 自動免運）。
+                </p>
+            </div>
+
+            <div class="space-y-1.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-stone-700 flex items-center space-x-1">
+                        <i class="ph ph-check-circle text-emerald-600 text-sm"></i>
+                        <span>已複製以下明細（請貼入賣貨便備註欄）：</span>
+                    </span>
+                    <button type="button" onclick="recopyMyshipDetail()" class="text-[11px] text-amber-700 hover:underline font-bold flex items-center space-x-0.5">
+                        <i class="ph ph-copy"></i>
+                        <span>再複製一次</span>
+                    </button>
+                </div>
+                <pre id="myship-confirm-preview" class="bg-stone-100 border border-stone-200 rounded-xl p-2.5 text-[11px] font-mono text-stone-800 whitespace-pre-wrap break-all leading-relaxed"></pre>
+            </div>
+
+            <div class="flex space-x-2 pt-1">
+                <button type="button" onclick="closeMyshipConfirmModal()" class="w-1/3 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-bold transition">
+                    返回修改
+                </button>
+                <button type="button" id="myship-final-go-btn" onclick="executeMyshipReserveAndRedirect()" class="w-2/3 py-2.5 bg-myship hover:bg-orange-700 text-white rounded-xl text-xs font-bold transition shadow-md flex items-center justify-center space-x-1.5">
+                    <i class="ph ph-arrow-square-out text-base"></i>
+                    <span>確認前往 7-11 賣貨便下單</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 結帳資料填寫彈窗 -->
     <div id="checkout-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm hidden">
         <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -556,7 +605,6 @@
                 </button>
             </div>
 
-            <!-- 動態交易流程提示 -->
             <div id="checkout-flow-banner" class="bg-rose-50 border border-rose-200 p-3 rounded-xl text-xs space-y-1 text-rose-950">
             </div>
 
@@ -577,7 +625,6 @@
                     </div>
                 </div>
 
-                <!-- 僅在「現貨匯款」模式顯示的 7-11 取件門市欄位 -->
                 <div id="bank-store-field" class="hidden">
                     <div class="flex justify-between items-center mb-1">
                         <label class="font-bold text-stone-700">7-11 純取貨門市與店號 *</label>
@@ -631,7 +678,6 @@
                 <p class="text-xs text-stone-500 mt-1">訂單編號：<span id="success-order-id" class="font-mono font-bold text-amber-800 text-sm"></span></p>
             </div>
 
-            <!-- 現貨匯款專屬：下單完成頁直接顯示匯款帳戶與一鍵複製按鈕 -->
             <div id="success-bank-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 text-left space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-amber-900 flex items-center space-x-1">
@@ -668,7 +714,7 @@
         </div>
     </div>
 
-    <!-- 四、買家自助「🔍 查訂單」彈窗 -->
+    <!-- 買家自助「🔍 查訂單」彈窗 -->
     <div id="order-lookup-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm hidden" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center pb-2.5 border-b border-stone-100">
@@ -696,7 +742,6 @@
                 </button>
             </form>
 
-            <!-- 查詢結果顯示區 -->
             <div id="lookup-result-box" class="hidden pt-2 border-t border-stone-100 text-xs"></div>
         </div>
     </div>
@@ -725,10 +770,23 @@
                     </p>
                 </div>
 
+                <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5 space-y-1.5">
+                    <div class="font-bold text-orange-900 flex items-center space-x-1.5">
+                        <i class="ph ph-storefront text-base text-orange-600"></i>
+                        <span>Q2：7-11 賣貨便「便利自填單」賣場該怎麼操作？</span>
+                    </div>
+                    <ol class="list-decimal pl-4 space-y-1 text-orange-950">
+                        <li><strong>系統自動鎖定庫存與複製明細</strong>：點擊「預扣庫存、複製明細並前往賣貨便」並確認後，系統會為您保留現貨庫存，並將<strong>訂單識別碼、購買品項與商品小計</strong>自動複製到剪貼簿。</li>
+                        <li><strong>自填單金額填寫</strong>：進入賣貨便賣場後，請依照複製明細中的<strong>「商品小計（不含運費）」</strong>填寫結帳金額（系統會自動計算賣貨便運費 NT$ 38，滿 NT$ 1,500 自動免運）。</li>
+                        <li><strong>貼上備註方便核對</strong>：請務必在賣貨便結帳頁面的<strong>「買家備註」欄位直接貼上剛剛複製的明細（含 <code class="bg-white px-1 rounded font-mono">PA-</code> 識別碼）</strong>，賣家才能依明細為您核對出貨。</li>
+                        <li><strong>時效提醒</strong>：若跳轉後未於 <strong>30 分鐘內</strong>完成賣貨便結帳，預扣庫存將自動取消並釋出給其他買家。</li>
+                    </ol>
+                </div>
+
                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-1">
                     <div class="font-bold text-stone-900 flex items-center space-x-1.5">
                         <i class="ph ph-truck text-base text-orange-600"></i>
-                        <span>Q2：運費與免運門檻怎麼計算？</span>
+                        <span>Q3：運費與免運門檻怎麼計算？</span>
                     </div>
                     <ul class="list-disc pl-4 space-y-0.5 text-stone-600">
                         <li><strong>7-11 賣貨便（貨到付款）</strong>：運費 NT$ 38，<strong>滿 NT$ 1,500 免運</strong>。</li>
@@ -739,7 +797,7 @@
                 <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-1">
                     <div class="font-bold text-stone-900 flex items-center space-x-1.5">
                         <i class="ph ph-airplane-tilt text-base text-amber-600"></i>
-                        <span>Q3：海外預購商品大約多久會到貨？</span>
+                        <span>Q4：海外預購商品大約多久會到貨？</span>
                     </div>
                     <p class="text-stone-600">
                         海外預購品項約於<strong>收單後 3 週</strong>空運抵台檢驗並寄出；抵台後系統將自動透過 LINE@ 推播 7-11 賣貨便下單卡片給您選擇取件門市。若遇海外現場缺貨或砍單，亦會第一時間透過 LINE@ 通知。
@@ -812,8 +870,8 @@
         let googleSheetUrl = DEFAULT_SHEET_URL;
         let myshipStoreUrl = DEFAULT_MYSHIP_URL;
 
-        // 純現貨時買家選擇的結帳模式：'myship_direct'（直跳賣貨便）或 'bank_transfer'（匯款）
         let selectedInstockMode = 'myship_direct';
+        let pendingMyshipPayload = null;
 
         let cardImageIndices = {};
         let activeGalleryProduct = null;
@@ -860,7 +918,7 @@
             });
         }
 
-        // ==================== 三、左側可開合「系列標籤快選」邏輯 ====================
+        // ==================== 左側可開合「系列標籤快選」邏輯 ====================
         function toggleSeriesSidebar() {
             isSeriesSidebarOpen = !isSeriesSidebarOpen;
             const body = document.getElementById('series-sidebar-body');
@@ -883,7 +941,6 @@
             const container = document.getElementById('series-sidebar-body');
             if (!container) return;
 
-            // 統計各系列標籤在目前分類下的數量
             const seriesCounts = {};
             productsDatabase.forEach(p => {
                 const matchCat = (activeCategory === 'all') || (p.category === activeCategory);
@@ -897,7 +954,6 @@
 
             const sortedTags = Object.keys(seriesCounts).sort((a, b) => seriesCounts[b] - seriesCounts[a]);
 
-            // 若切換分類後原本選的系列標籤在該分類不存在，自動切回 'all'
             if (activeSeries !== 'all' && !seriesCounts[activeSeries]) {
                 activeSeries = 'all';
                 const indicator = document.getElementById('active-series-indicator');
@@ -906,7 +962,6 @@
 
             container.innerHTML = '';
 
-            // 預設「全部系列」按鈕
             const allBtn = document.createElement('button');
             allBtn.type = 'button';
             allBtn.onclick = () => selectSeries('all');
@@ -940,7 +995,7 @@
             });
         }
 
-        // ==================== 四、買家自助「🔍 查訂單」邏輯 ====================
+        // ==================== 買家自助「🔍 查訂單」邏輯 ====================
         function toggleOrderLookupModal(open) {
             document.getElementById('order-lookup-modal').classList.toggle('hidden', !open);
         }
@@ -1188,7 +1243,7 @@
             const hideSoldOut = document.getElementById('hide-soldout-filter') ? document.getElementById('hide-soldout-filter').checked : false;
             grid.innerHTML = '';
 
-            // 1. 先記錄每筆商品在試算表中的原始上架順序索引
+            // 1. 記錄每筆商品在試算表中的原始上架順序索引
             const indexedProducts = productsDatabase.map((item, idx) => ({ ...item, _listOrder: idx }));
 
             // 2. 依分類、系列標籤、現貨/預購模式、庫存狀態與關鍵字過濾
@@ -1529,7 +1584,6 @@
             return { subtotal, isFreeShipping, shippingFee, baseShipping, total, diff, percent, threshold, effectiveMode, allInstock };
         }
 
-        // 五、渲染購物車湊免運推薦商品
         function renderCartUpsell(finance) {
             const upsellBox = document.getElementById('cart-upsell-box');
             const upsellList = document.getElementById('cart-upsell-list');
@@ -1542,7 +1596,6 @@
             }
 
             const cartNames = new Set(cart.map(c => c.product.name));
-            // 尋找不在購物車內、有庫存，且如果目前購物車全是現貨，優先推薦現貨（避免混入預購改變結帳方式）
             const candidates = productsDatabase.filter(p => {
                 if (cartNames.has(p.name)) return false;
                 if (getRemainingStock(p) <= 0) return false;
@@ -1555,7 +1608,6 @@
                 return;
             }
 
-            // 依單價最接近差額排序，取前 2 款
             candidates.sort((a, b) => Math.abs(a.price - finance.diff) - Math.abs(b.price - finance.diff));
             const picks = candidates.slice(0, 2);
 
@@ -1711,7 +1763,21 @@
             totalEl.innerText = `NT$ ${finance.total.toLocaleString()}`;
         }
 
-        // 二 & 五、純現貨選賣貨便時：先向後端預扣庫存防止衝突、自動複製明細方便貼進賣貨便自填單備註，再跳轉賣場
+        // ==================== 7-11 賣貨便便利自填單確認框與預扣跳轉邏輯 ====================
+        function closeMyshipConfirmModal() {
+            document.getElementById('myship-confirm-modal').classList.add('hidden');
+            pendingMyshipPayload = null;
+        }
+
+        function recopyMyshipDetail() {
+            if (!pendingMyshipPayload || !pendingMyshipPayload.clipboardText) return;
+            navigator.clipboard.writeText(pendingMyshipPayload.clipboardText).then(() => {
+                showToast('📋 已重新複製賣貨便自填單明細！');
+            }).catch(() => {
+                showToast('⚠️ 請長按上方框內文字手動複製');
+            });
+        }
+
         async function handleCartProceed() {
             if (cart.length === 0) return;
             const finance = calculateCartFinance();
@@ -1722,64 +1788,30 @@
                     return;
                 }
 
-                const proceedBtn = document.getElementById('checkout-start-btn');
-                proceedBtn.disabled = true;
-                proceedBtn.innerHTML = `<i class="ph ph-spinner animate-spin text-base"></i><span>正在鎖定庫存並複製明細...</span>`;
-
                 const reserveOrderId = 'PA-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
                 const nowString = new Date().toLocaleString('zh-TW', { hour12: false });
                 const copyLines = cart.map(i => `${i.product.name} x${i.quantity} ($${i.product.price * i.quantity})`).join('\n');
-                const clipboardText = `【Pika__Ann 賣貨便自填單明細】\n訂單識別碼：${reserveOrderId}\n${copyLines}\n應付總額：NT$ ${finance.total.toLocaleString()} (${finance.shippingFee === 0 ? '免運' : '含運$' + finance.shippingFee})`;
+                const clipboardText = `【Pika__Ann 賣貨便自填單明細】\n訂單識別碼：${reserveOrderId}\n${copyLines}\n自填單應填商品金額：NT$ ${finance.subtotal.toLocaleString()} (${finance.isFreeShipping ? '已達 $1,500 免運' : '賣貨便另計運費 $38'})`;
 
-                // 1. 自動複製購物明細至剪貼簿
+                pendingMyshipPayload = {
+                    orderId: reserveOrderId,
+                    orderDate: nowString,
+                    clipboardText: clipboardText,
+                    cartItems: cart.map(i => ({ name: i.product.name, type: i.product.type, qty: i.quantity }))
+                };
+
                 try {
                     await navigator.clipboard.writeText(clipboardText);
                 } catch (clipErr) {}
 
-                // 2. 向後端預扣試算表庫存（防止其他買家同時搶購同一件現貨）
-                try {
-                    if (googleSheetUrl && googleSheetUrl.includes('/exec')) {
-                        const res = await fetch(googleSheetUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({
-                                action: 'reserveMyshipDirect',
-                                orderId: reserveOrderId,
-                                orderDate: nowString,
-                                cartItems: cart.map(i => ({ name: i.product.name, type: i.product.type, qty: i.quantity }))
-                            })
-                        });
-                        const result = await res.json();
-                        if (!result || result.status !== 'success') {
-                            showToast(`❌ ${(result && result.message) || '庫存不足，請重新確認購物車'}`);
-                            await syncProductsFromSheet();
-                            proceedBtn.disabled = false;
-                            updateCartUI();
-                            return;
-                        }
-                    }
+                document.getElementById('myship-confirm-subtotal').innerText = `NT$ ${finance.subtotal.toLocaleString()}`;
+                document.getElementById('myship-confirm-ship-note').innerText = finance.isFreeShipping
+                    ? '🎉 您的商品小計已滿 NT$ 1,500！自填單請填入上方「商品金額」，賣貨便系統將自動套用免運優惠。'
+                    : '※ 請填入上方「商品金額（不含運費）」，賣貨便系統結帳時會自動加上運費 NT$ 38。';
+                document.getElementById('myship-confirm-preview').innerText = clipboardText;
 
-                    // 扣減前端畫面庫存並清空購物車
-                    cart.forEach(item => {
-                        const targetProd = productsDatabase.find(p => p.name === item.product.name);
-                        if (targetProd) {
-                            targetProd.stock = Math.max(0, (Number(targetProd.stock) || 0) - item.quantity);
-                        }
-                    });
-                    cart = [];
-                    updateCartUI();
-                    renderProducts();
-                    toggleCartModal(false);
-
-                    showToast('📋 已鎖定庫存並複製購物明細！請直接貼入賣貨便備註欄');
-                    window.open(myshipStoreUrl, '_blank');
-                } catch (err) {
-                    showToast('⚠️ 連線異常，正在開啟賣貨便賣場...');
-                    window.open(myshipStoreUrl, '_blank');
-                } finally {
-                    proceedBtn.disabled = false;
-                    updateCartUI();
-                }
+                toggleCartModal(false);
+                document.getElementById('myship-confirm-modal').classList.remove('hidden');
                 return;
             }
 
@@ -1830,6 +1862,61 @@
 
             toggleCartModal(false);
             toggleCheckoutModal(true);
+        }
+
+        async function executeMyshipReserveAndRedirect() {
+            if (!pendingMyshipPayload) return;
+
+            const goBtn = document.getElementById('myship-final-go-btn');
+            goBtn.disabled = true;
+            goBtn.innerHTML = `<i class="ph ph-spinner animate-spin text-base"></i><span>正在鎖定庫存...</span>`;
+
+            try {
+                await navigator.clipboard.writeText(pendingMyshipPayload.clipboardText);
+            } catch (clipErr) {}
+
+            try {
+                if (googleSheetUrl && googleSheetUrl.includes('/exec')) {
+                    const res = await fetch(googleSheetUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({
+                            action: 'reserveMyshipDirect',
+                            orderId: pendingMyshipPayload.orderId,
+                            orderDate: pendingMyshipPayload.orderDate,
+                            cartItems: pendingMyshipPayload.cartItems
+                        })
+                    });
+                    const result = await res.json();
+                    if (!result || result.status !== 'success') {
+                        showToast(`❌ ${(result && result.message) || '庫存不足，請重新確認購物車'}`);
+                        closeMyshipConfirmModal();
+                        await syncProductsFromSheet();
+                        return;
+                    }
+                }
+
+                cart.forEach(item => {
+                    const targetProd = productsDatabase.find(p => p.name === item.product.name);
+                    if (targetProd) {
+                        targetProd.stock = Math.max(0, (Number(targetProd.stock) || 0) - item.quantity);
+                    }
+                });
+                cart = [];
+                updateCartUI();
+                renderProducts();
+                closeMyshipConfirmModal();
+
+                showToast('📋 已鎖定庫存並複製明細！請於賣貨便備註欄貼上');
+                window.open(myshipStoreUrl, '_blank');
+            } catch (err) {
+                closeMyshipConfirmModal();
+                showToast('⚠️ 連線異常，正在開啟賣貨便賣場...');
+                window.open(myshipStoreUrl, '_blank');
+            } finally {
+                goBtn.disabled = false;
+                goBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>確認前往 7-11 賣貨便下單</span>`;
+            }
         }
 
         // ==================== 下單傳送 ====================
