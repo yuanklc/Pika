@@ -64,7 +64,7 @@
     <div class="bg-stone-900 text-stone-200 text-xs py-1.5 px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 tracking-wide">
         <div class="flex items-center space-x-2">
             <span class="inline-block w-2 h-2 rounded-full bg-line animate-ping"></span>
-            <span><strong>Pika__Ann</strong> 官方代購 ✦ <strong>7-11 賣貨便</strong>滿 $1,500 免運｜<strong>匯款</strong>滿 $2,000 免運！</span>
+            <span><strong>Pika__Ann</strong> 官方代購 ✦ </span>
         </div>
         
         <div class="flex items-center space-x-3 text-[11px]">
@@ -148,7 +148,7 @@
                 <div class="space-y-1 text-center md:text-left">
                     <div class="inline-flex items-center space-x-1.5 bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur">
                         <i class="ph ph-truck text-sm"></i>
-                        <span>7-11 賣貨便滿 $1,500 免運 ✦ 匯款滿 $2,000 免運</span>
+                        <span>7-11 滿 $1,500 免運 ✦ 匯款滿 $2,000 免運</span>
                     </div>
                     <h2 class="text-lg sm:text-xl font-bold font-serif">Pika__Ann 精選代購</h2>
                     <p class="text-xs text-orange-100">點圖片可左右滑動或放大看細節照，全館現貨支援賣貨便直購或匯款寄件！</p>
@@ -222,7 +222,7 @@
                             </div>
 
                             <label class="flex-shrink-0 inline-flex items-center space-x-1 bg-stone-50 border border-stone-200 rounded-lg sm:rounded-xl px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium text-stone-700 cursor-pointer hover:bg-stone-100 select-none whitespace-nowrap">
-                                <input type="checkbox" id="hide-soldout-filter" onchange="renderProducts()" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+                                <input type="checkbox" id="hide-soldout-filter" onchange="toggleHideSoldOut(this.checked)" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
                                 <span>隱藏售完</span>
                             </label>
                         </div>
@@ -890,6 +890,13 @@
             'SHIPPED': { label: '已出貨至 7-11 賣貨便', color: 'bg-emerald-100 text-emerald-800' },
             'COMPLETED': { label: '買家已簽收 (完成交易)', color: 'bg-stone-200 text-stone-800' }
         };
+
+        function toggleHideSoldOut(checked) {
+            try {
+                localStorage.setItem('pa_hide_soldout', checked ? '1' : '0');
+            } catch (e) {}
+            renderProducts();
+        }
 
         function getProductImages(prod) {
             if (Array.isArray(prod.images) && prod.images.length > 0) return prod.images;
@@ -2465,6 +2472,12 @@
                 if (savedBuyer.storeName) document.getElementById('cust-store').value = savedBuyer.storeName;
             } catch (e) {}
 
+            try {
+                const savedHideSoldOut = localStorage.getItem('pa_hide_soldout') === '1';
+                const hideCheckbox = document.getElementById('hide-soldout-filter');
+                if (hideCheckbox) hideCheckbox.checked = savedHideSoldOut;
+            } catch (e) {}
+            
             selectCategory('all');
             updateCategoryBadges();
             updateCartUI();
