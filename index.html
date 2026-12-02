@@ -920,12 +920,31 @@
         }
 
         function copyBankInfo() {
-            const text = document.getElementById('success-bank-text').innerText;
-            if (!text) return;
-            const accMatch = text.match(/\d{10,16}/);
-            const accountOnly = accMatch ? accMatch[0] : '777203881489';
+            const bankTextEl = document.getElementById('success-bank-text');
+            if (!bankTextEl) return;
+
+            // 1. 優先讀取後端獨立回傳的純數字帳號
+            let accountOnly = (bankTextEl.dataset.account || '').trim();
+
+            // 2. 若無獨立欄位，精準擷取「帳號：」後方的連續數字（排除括號內的銀行代號 008）
+            if (!accountOnly) {
+                const rawText = bankTextEl.innerText || '';
+                const specificMatch = rawText.match(/帳號[：:\s]*(\d{8,16})/);
+                if (specificMatch) {
+                    accountOnly = specificMatch[1];
+                } else {
+                    const digitsMatch = rawText.replace(/\(\d+\)/g, '').match(/\d{8,16}/);
+                    accountOnly = digitsMatch ? digitsMatch[0] : '';
+                }
+            }
+
+            if (!accountOnly) {
+                showToast('⚠️ 找不到可複製的帳號，請聯繫 LINE@ 客服');
+                return;
+            }
+
             navigator.clipboard.writeText(accountOnly).then(() => {
-                showToast(`📋 已複製匯款帳號：${accountOnly}`);
+                showToast(`📋 已複製純數字帳號：${accountOnly}`);
             }).catch(() => {
                 showToast(`⚠️ 請手動複製帳號：${accountOnly}`);
             });
@@ -2086,15 +2105,22 @@
                 document.getElementById('success-order-id').innerText = confirmedOrder.orderId;
 
                 const bankBox = document.getElementById('success-bank-box');
+                const bankTextEl = document.getElementById('success-bank-text');
                 if (isBankMode) {
                     bankBox.classList.remove('hidden');
                     document.getElementById('success-bank-amount').innerText = `應匯：NT$ ${verifiedTotal.toLocaleString()}`;
-                    document.getElementById('success-bank-text').innerText = result.bankInfo || '(008) 華南銀行｜帳號：777203881489';
+                    
+                    // 完全由後端回傳，不在前端寫死帳號
+                    bankTextEl.innerText = result.bankInfo || '請點擊下方按鈕前往 LINE@ 取得匯款帳號';
+                    bankTextEl.dataset.account = result.bankAccount || '';
+
                     document.getElementById('success-modal-desc').innerText =
                         '請先複製上方帳號完成匯款，並點擊下方綠色按鈕至 LINE@ 傳送訂單編號完成綁定與回報帳號後五碼！';
                     document.getElementById('success-line-btn-label').innerText = '前往 LINE@ 綁定編號並回報後五碼';
                 } else {
                     bankBox.classList.add('hidden');
+                    bankTextEl.innerText = '';
+                    bankTextEl.dataset.account = '';
                     document.getElementById('success-modal-desc').innerText =
                         '點擊下方綠色按鈕傳送訂單編號後，才算完成排單；商品抵台時將透過 LINE@ 傳送賣貨便下單連結給您！';
                     document.getElementById('success-line-btn-label').innerText = '立即前往 LINE@ 傳送編號完成下單';
