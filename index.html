@@ -33,6 +33,10 @@
         }
     </script>
     <style>
+
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+        
         /* 全站基準字級放大 +2pt */
         html {
             font-size: 18.67px;
@@ -88,7 +92,7 @@
                     <div class="flex items-center space-x-2">
                         <span class="text-xl font-black tracking-tight text-stone-900 font-serif">Pika__Ann</span>
                     </div>
-                    <span class="text-[10px] text-stone-500 block">Curated by Ann ✦ 正品代購</span>
+                    <span class="text-[10px] text-stone-500 block">Curated by Ann</span>
                 </div>
             </div>
 
@@ -146,7 +150,7 @@
                         <i class="ph ph-truck text-sm"></i>
                         <span>7-11 賣貨便滿 $1,500 免運 ✦ 匯款滿 $2,000 免運</span>
                     </div>
-                    <h2 class="text-lg sm:text-xl font-bold font-serif">Pika__Ann 精選代購 ✦</h2>
+                    <h2 class="text-lg sm:text-xl font-bold font-serif">Pika__Ann 精選代購</h2>
                     <p class="text-xs text-orange-100">點圖片可左右滑動或放大看細節照，全館現貨支援賣貨便直購或匯款寄件！</p>
                 </div>
 
@@ -164,61 +168,63 @@
             <!-- 商品分類與右側檢索列 -->
             <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm">
                 <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-                    <!-- 左側：商品分類按鈕 -->
-                    <div class="flex items-center flex-wrap gap-2">
-                        <span class="text-xs font-bold text-stone-400 mr-1 flex items-center">
-                            <i class="ph ph-tag mr-1"></i>商品分類:
+                    <!-- 左側：商品分類按鈕（手機單行橫向滑動、桌機自動展開） -->
+                    <div class="flex items-center flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+                        <span class="text-[11px] sm:text-xs font-bold text-stone-400 mr-0.5 flex items-center whitespace-nowrap flex-shrink-0">
+                            <i class="ph ph-tag mr-1"></i>分類:
                         </span>
 
-                        <button onclick="selectCategory('all')" id="cat-btn-all" class="cat-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-amber-500 text-white shadow-sm shadow-amber-200">
-                            <span>✨ 所有商品</span>
-                            <span id="badge-count-all" class="text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">0</span>
+                        <button onclick="selectCategory('all')" id="cat-btn-all" class="cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-amber-500 text-white shadow-sm shadow-amber-200">
+                            <span>✨ 全部</span>
+                            <span id="badge-count-all" class="text-[9px] sm:text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">0</span>
                         </button>
                         
-                        <button onclick="selectCategory('doll')" id="cat-btn-doll" class="cat-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
-                            <span>🧸 娃娃 / 吊飾</span>
-                            <span id="badge-count-doll" class="text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
+                        <button onclick="selectCategory('doll')" id="cat-btn-doll" class="cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
+                            <span>🧸 娃娃吊飾</span>
+                            <span id="badge-count-doll" class="text-[9px] sm:text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
                         </button>
 
-                        <button onclick="selectCategory('keychain')" id="cat-btn-keychain" class="cat-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
+                        <button onclick="selectCategory('keychain')" id="cat-btn-keychain" class="cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
                             <span>🔑 鑰匙圈</span>
-                            <span id="badge-count-keychain" class="text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
+                            <span id="badge-count-keychain" class="text-[9px] sm:text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
                         </button>
 
-                        <button onclick="selectCategory('decor')" id="cat-btn-decor" class="cat-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
+                        <button onclick="selectCategory('decor')" id="cat-btn-decor" class="cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
                             <span>🖼️ 裝飾品</span>
-                            <span id="badge-count-decor" class="text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
+                            <span id="badge-count-decor" class="text-[9px] sm:text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
                         </button>
 
-                        <button onclick="selectCategory('home')" id="cat-btn-home" class="cat-pill px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
-                            <span>🏠 居家用品</span>
-                            <span id="badge-count-home" class="text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
+                        <button onclick="selectCategory('home')" id="cat-btn-home" class="cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200">
+                            <span>🏠 居家</span>
+                            <span id="badge-count-home" class="text-[9px] sm:text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full">0</span>
                         </button>
                     </div>
 
-                    <!-- 最右側：篩選與搜尋檢索區 -->
-                    <div class="flex flex-wrap items-center justify-end gap-2 xl:ml-auto">
-                        <select id="type-filter" onchange="renderProducts()" class="bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <option value="all">全部模式 (現貨+預購)</option>
+                    <!-- 最右側：篩選與搜尋檢索區（手機緊湊雙排、桌機單行靠右） -->
+                    <div class="grid grid-cols-2 xl:flex xl:flex-nowrap items-center justify-end gap-1.5 sm:gap-2 xl:ml-auto w-full xl:w-auto">
+                        <select id="type-filter" onchange="renderProducts()" class="w-full xl:w-auto bg-stone-50 border border-stone-200 rounded-lg sm:rounded-xl px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="all">全部 (現貨+預購)</option>
                             <option value="instock">⚡ 僅看現貨</option>
                             <option value="preorder">✈️ 僅看預購</option>
                         </select>
 
-                        <select id="sort-filter" onchange="renderProducts()" class="bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <option value="newest">🆕 最新上架優先</option>
-                            <option value="oldest">📋 預設上架順序</option>
-                            <option value="price_asc">💰 價格：由低到高</option>
-                            <option value="price_desc">💎 價格：由高到低</option>
+                        <select id="sort-filter" onchange="renderProducts()" class="w-full xl:w-auto bg-stone-50 border border-stone-200 rounded-lg sm:rounded-xl px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="newest">🆕 最新上架</option>
+                            <option value="oldest">📋 預設順序</option>
+                            <option value="price_asc">💰 價格低到高</option>
+                            <option value="price_desc">💎 價格高到低</option>
                         </select>
 
-                        <label class="inline-flex items-center space-x-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 cursor-pointer hover:bg-stone-100 select-none">
-                            <input type="checkbox" id="hide-soldout-filter" onchange="renderProducts()" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
-                            <span>隱藏已售完</span>
-                        </label>
-                        
-                        <div class="relative w-44 sm:w-52">
-                            <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-stone-400"></i>
-                            <input type="text" id="product-search" oninput="renderProducts()" placeholder="搜尋選品或系列..." class="w-full bg-stone-50 border border-stone-200 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-800">
+                        <div class="col-span-2 xl:col-span-1 flex items-center gap-1.5 sm:gap-2">
+                            <div class="relative flex-1 xl:w-52">
+                                <i class="ph ph-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                                <input type="text" id="product-search" oninput="renderProducts()" placeholder="搜尋選品或系列..." class="w-full bg-stone-50 border border-stone-200 rounded-lg sm:rounded-xl pl-7 pr-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs focus:outline-none focus:ring-2 focus:ring-amber-500 text-stone-800">
+                            </div>
+
+                            <label class="flex-shrink-0 inline-flex items-center space-x-1 bg-stone-50 border border-stone-200 rounded-lg sm:rounded-xl px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium text-stone-700 cursor-pointer hover:bg-stone-100 select-none whitespace-nowrap">
+                                <input type="checkbox" id="hide-soldout-filter" onchange="renderProducts()" class="rounded text-amber-600 focus:ring-amber-500 cursor-pointer">
+                                <span>隱藏售完</span>
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -860,7 +866,7 @@
 
         let activeCategory = 'all';
         let activeSeries = 'all';
-        let isSeriesSidebarOpen = true;
+        let isSeriesSidebarOpen = window.innerWidth >= 1024;
         let cart = [];
         let orders = [];
         let currentOrderTab = 'ALL';
@@ -935,6 +941,11 @@
             }
             renderSeriesSidebar();
             renderProducts();
+
+            // 手機版選完系列標籤後自動收合側邊欄，讓買家直接看商品
+            if (window.innerWidth < 1024 && isSeriesSidebarOpen) {
+            toggleSeriesSidebar();
+            }
         }
 
         function renderSeriesSidebar() {
@@ -1176,15 +1187,15 @@
         function selectCategory(catKey) {
             activeCategory = catKey;
             document.querySelectorAll('.cat-pill').forEach(btn => {
-                btn.className = "cat-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200";
+                btn.className = "cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-stone-100 text-stone-700 hover:bg-stone-200";
                 const badge = btn.querySelector('span[id^="badge-count-"]');
-                if (badge) badge.className = "text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full";
+                if (badge) badge.className = "text-[9px] sm:text-[10px] bg-stone-300 text-stone-800 px-1.5 py-0.2 rounded-full";
             });
             const activeBtn = document.getElementById(`cat-btn-${catKey}`);
             if (activeBtn) {
-                activeBtn.className = "cat-pill px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-amber-500 text-white shadow-sm shadow-amber-200";
+                activeBtn.className = "cat-pill whitespace-nowrap flex-shrink-0 px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center space-x-1 sm:space-x-1.5 bg-amber-500 text-white shadow-sm shadow-amber-200";
                 const activeBadge = activeBtn.querySelector('span[id^="badge-count-"]');
-                if (activeBadge) activeBadge.className = "text-[10px] bg-white/20 text-white px-1.5 py-0.2 rounded-full";
+                if (activeBadge) activeBadge.className = "text-[9px] sm:text-[10px] bg-white/20 text-white px-1.5 py-0.2 rounded-full";
             }
             renderSeriesSidebar();
             renderProducts();
@@ -2439,6 +2450,12 @@
             if (input && googleSheetUrl) input.value = googleSheetUrl;
             const myshipInput = document.getElementById('myship-store-url');
             if (myshipInput && myshipStoreUrl) myshipInput.value = myshipStoreUrl;
+
+            // 依裝置螢幕寬度設定「系列標籤快選」初始展開或收合狀態
+            const seriesBody = document.getElementById('series-sidebar-body');
+            const seriesIcon = document.getElementById('series-chevron-icon');
+            if (seriesBody) seriesBody.classList.toggle('hidden', !isSeriesSidebarOpen);
+            if (seriesIcon) seriesIcon.style.transform = isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
 
             try {
                 const savedBuyer = JSON.parse(localStorage.getItem('pa_buyer_info') || '{}');
