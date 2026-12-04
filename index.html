@@ -33,10 +33,6 @@
         }
     </script>
     <style>
-
-        .scrollbar-none::-webkit-scrollbar { display: none; }
-        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
-        
         /* 全站基準字級放大 +2pt */
         html {
             font-size: 18.67px;
@@ -53,6 +49,8 @@
             0%, 100% { opacity: 0.9; transform: scale(1); }
             50% { opacity: 1; transform: scale(1.03); }
         }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f8fafc; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -64,7 +62,7 @@
     <div class="bg-stone-900 text-stone-200 text-xs py-1.5 px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 tracking-wide">
         <div class="flex items-center space-x-2">
             <span class="inline-block w-2 h-2 rounded-full bg-line animate-ping"></span>
-            <span><strong>Pika__Ann</strong> 官方代購 ✦ </span>
+            <span><strong>Pika__Ann</strong> 官方代購 ✦ <strong>7-11 賣貨便</strong>滿 $1,500 免運｜<strong>匯款</strong>滿 $2,000 免運！</span>
         </div>
         
         <div class="flex items-center space-x-3 text-[11px]">
@@ -91,8 +89,9 @@
                 <div>
                     <div class="flex items-center space-x-2">
                         <span class="text-xl font-black tracking-tight text-stone-900 font-serif">Pika__Ann</span>
+                        <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">海內外選品</span>
                     </div>
-                    <span class="text-[10px] text-stone-500 block">Curated by Ann</span>
+                    <span class="text-[10px] text-stone-500 block">Curated by Ann ✦ 正品代購</span>
                 </div>
             </div>
 
@@ -148,9 +147,9 @@
                 <div class="space-y-1 text-center md:text-left">
                     <div class="inline-flex items-center space-x-1.5 bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-semibold backdrop-blur">
                         <i class="ph ph-truck text-sm"></i>
-                        <span>7-11 滿 $1,500 免運 ✦ 匯款滿 $2,000 免運</span>
+                        <span>7-11 賣貨便滿 $1,500 免運 ✦ 匯款滿 $2,000 免運</span>
                     </div>
-                    <h2 class="text-lg sm:text-xl font-bold font-serif">Pika__Ann 精選代購</h2>
+                    <h2 class="text-lg sm:text-xl font-bold font-serif">Pika__Ann 精選代購 ✦ 庫存即時連線</h2>
                     <p class="text-xs text-orange-100">點圖片可左右滑動或放大看細節照，全館現貨支援賣貨便直購或匯款寄件！</p>
                 </div>
 
@@ -166,8 +165,8 @@
             </div>
 
             <!-- 商品分類與右側檢索列 -->
-            <div class="bg-white p-3.5 rounded-2xl border border-stone-200 shadow-sm">
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+            <div class="bg-white p-2.5 sm:p-3.5 rounded-2xl border border-stone-200 shadow-sm">
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
                     <!-- 左側：商品分類按鈕（手機單行橫向滑動、桌機自動展開） -->
                     <div class="flex items-center flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
                         <span class="text-[11px] sm:text-xs font-bold text-stone-400 mr-0.5 flex items-center whitespace-nowrap flex-shrink-0">
@@ -232,7 +231,7 @@
 
             <!-- 主商品區：左側可開合「系列標籤快選」＋ 右側商品網格 -->
             <div class="flex flex-col lg:flex-row items-start gap-4">
-                <!-- 左側可開合系列標籤側邊欄 -->
+                <!-- 左側可開合系列標籤側邊欄（手機預設收合、桌機預設展開） -->
                 <aside id="series-sidebar-wrapper" class="w-full lg:w-56 flex-shrink-0 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden transition-all">
                     <button type="button" onclick="toggleSeriesSidebar()" class="w-full px-3.5 py-3 bg-stone-50 hover:bg-amber-50/60 border-b border-stone-100 flex items-center justify-between text-xs font-bold text-stone-800 transition">
                         <span class="flex items-center space-x-1.5">
@@ -297,9 +296,10 @@
             </div>
         </section>
 
-        <!-- =================== 賣家專屬：訂單分類管理 =================== -->
+        <!-- =================== 賣家專屬：訂單分類管理與流量統計 =================== -->
         <section id="view-admin" class="hidden space-y-5">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <!-- 訂單與進站流量統計卡片（僅後台可見） -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm">
                     <span class="text-xs text-stone-500 font-medium">總訂單數</span>
                     <p id="stat-total-orders" class="text-2xl font-bold text-stone-900 mt-1 font-mono">0</p>
@@ -316,6 +316,31 @@
                     <span class="text-xs text-stone-500 font-medium">累積金額 (含運)</span>
                     <p id="stat-total-revenue" class="text-2xl font-bold text-stone-900 mt-1 font-mono">$0</p>
                 </div>
+                <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/80 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-amber-900 font-bold">今日 / 累計瀏覽</span>
+                        <i class="ph ph-eye text-amber-600 text-sm"></i>
+                    </div>
+                    <p class="text-2xl font-bold text-amber-700 mt-1 font-mono">
+                        <span id="stat-today-views">0</span><span class="text-xs font-normal text-stone-400"> / </span><span id="stat-total-views" class="text-base text-stone-700">0</span>
+                    </p>
+                </div>
+                <div class="bg-stone-900 text-white p-3.5 rounded-xl border border-stone-800 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-stone-300 font-bold">社群進站來源</span>
+                        <i class="ph ph-share-network text-amber-400 text-sm"></i>
+                    </div>
+                    <div class="mt-1.5 space-y-0.5 text-[11px] font-mono">
+                        <div class="flex justify-between">
+                            <span class="text-stone-400">Threads:</span>
+                            <span id="stat-src-threads" class="font-bold text-white">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-emerald-400">LINE@:</span>
+                            <span id="stat-src-line" class="font-bold text-emerald-300">0</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
@@ -327,7 +352,7 @@
 
                     <button onclick="refreshOrdersFromSheet()" class="text-xs bg-white border border-stone-300 hover:bg-stone-100 text-stone-700 px-3 py-1.5 rounded-lg font-medium transition flex items-center space-x-1 shadow-xs">
                         <i class="ph ph-arrow-clockwise"></i>
-                        <span>從試算表重新同步訂單</span>
+                        <span>從試算表重新同步訂單與流量</span>
                     </button>
                 </div>
 
@@ -694,7 +719,7 @@
                 <div id="success-bank-text" class="text-xs font-mono bg-white p-2 rounded-lg border border-amber-200 text-stone-800 break-all leading-relaxed"></div>
                 <button type="button" onclick="copyBankInfo()" class="w-full py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-bold transition flex items-center justify-center space-x-1">
                     <i class="ph ph-copy"></i>
-                    <span>一鍵複製匯款帳號</span>
+                    <span>一鍵複製純數字帳號</span>
                 </button>
             </div>
 
@@ -891,11 +916,43 @@
             'COMPLETED': { label: '買家已簽收 (完成交易)', color: 'bg-stone-200 text-stone-800' }
         };
 
-        function toggleHideSoldOut(checked) {
+        // ==================== 背景流量與社群來源追蹤（僅記錄至後台） ====================
+        function detectTrafficSource() {
             try {
-                localStorage.setItem('pa_hide_soldout', checked ? '1' : '0');
+                const params = new URLSearchParams(window.location.search);
+                const srcParam = (params.get('src') || params.get('utm_source') || '').trim().toLowerCase();
+                if (srcParam.includes('thread')) return 'threads';
+                if (srcParam.includes('line')) return 'line';
+
+                const ref = (document.referrer || '').toLowerCase();
+                const ua = (navigator.userAgent || '').toLowerCase();
+                if (ref.includes('threads.net') || ua.includes('barcelona')) return 'threads';
+                if (ref.includes('line.me') || ua.includes('line/')) return 'line';
             } catch (e) {}
-            renderProducts();
+            return 'direct';
+        }
+
+        function trackStoreView(viewType = 'page', productName = '') {
+            if (!googleSheetUrl || !googleSheetUrl.includes('/exec')) return;
+
+            if (viewType === 'page') {
+                try {
+                    if (sessionStorage.getItem('pa_page_viewed') === '1') return;
+                    sessionStorage.setItem('pa_page_viewed', '1');
+                } catch (e) {}
+            }
+
+            const source = detectTrafficSource();
+            fetch(googleSheetUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    action: 'trackView',
+                    viewType: viewType,
+                    productName: productName,
+                    source: source
+                })
+            }).catch(() => {});
         }
 
         function getProductImages(prod) {
@@ -919,14 +976,12 @@
             updateCartUI();
         }
 
+        // 只複製純數字銀行帳號
         function copyBankInfo() {
             const bankTextEl = document.getElementById('success-bank-text');
             if (!bankTextEl) return;
 
-            // 1. 優先讀取後端獨立回傳的純數字帳號
             let accountOnly = (bankTextEl.dataset.account || '').trim();
-
-            // 2. 若無獨立欄位，精準擷取「帳號：」後方的連續數字（排除括號內的銀行代號 008）
             if (!accountOnly) {
                 const rawText = bankTextEl.innerText || '';
                 const specificMatch = rawText.match(/帳號[：:\s]*(\d{8,16})/);
@@ -968,9 +1023,8 @@
             renderSeriesSidebar();
             renderProducts();
 
-            // 手機版選完系列標籤後自動收合側邊欄，讓買家直接看商品
             if (window.innerWidth < 1024 && isSeriesSidebarOpen) {
-            toggleSeriesSidebar();
+                toggleSeriesSidebar();
             }
         }
 
@@ -1210,6 +1264,13 @@
         }
 
         // 商品顯示
+        function toggleHideSoldOut(checked) {
+            try {
+                localStorage.setItem('pa_hide_soldout', checked ? '1' : '0');
+            } catch (e) {}
+            renderProducts();
+        }
+
         function selectCategory(catKey) {
             activeCategory = catKey;
             document.querySelectorAll('.cat-pill').forEach(btn => {
@@ -1280,10 +1341,8 @@
             const hideSoldOut = document.getElementById('hide-soldout-filter') ? document.getElementById('hide-soldout-filter').checked : false;
             grid.innerHTML = '';
 
-            // 1. 記錄每筆商品在試算表中的原始上架順序索引
             const indexedProducts = productsDatabase.map((item, idx) => ({ ...item, _listOrder: idx }));
 
-            // 2. 依分類、系列標籤、現貨/預購模式、庫存狀態與關鍵字過濾
             const filtered = indexedProducts.filter(item => {
                 const matchCat = (activeCategory === 'all') || (item.category === activeCategory);
                 const matchSeries = (activeSeries === 'all') || (Array.isArray(item.series) && item.series.includes(activeSeries));
@@ -1294,7 +1353,6 @@
                 return matchCat && matchSeries && matchType && matchSearch && matchStock;
             });
 
-            // 3. 依所選條件排序（已售完商品一律自動排到最後面）
             filtered.sort((a, b) => {
                 const aSoldOut = getRemainingStock(a) <= 0;
                 const bSoldOut = getRemainingStock(b) <= 0;
@@ -1457,6 +1515,8 @@
         function openGalleryModal(productName, startIndex = 0) {
             const prod = productsDatabase.find(p => p.name === productName);
             if (!prod) return;
+
+            trackStoreView('product', prod.name);
 
             activeGalleryProduct = prod;
             const imgs = getProductImages(prod);
@@ -1805,7 +1865,6 @@
             document.getElementById('myship-confirm-modal').classList.add('hidden');
             pendingMyshipPayload = null;
 
-            // 重置「確認前往」按鈕狀態
             const goBtn = document.getElementById('myship-final-go-btn');
             if (goBtn) {
                 goBtn.disabled = false;
@@ -1813,7 +1872,6 @@
                 goBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>確認前往 7-11 賣貨便下單</span>`;
             }
 
-            // 重置左側按鈕文字與樣式為「返回修改」
             const cancelCloseBtn = document.getElementById('myship-cancel-close-btn');
             if (cancelCloseBtn) {
                 cancelCloseBtn.innerText = '返回修改';
@@ -1928,7 +1986,6 @@
                 await navigator.clipboard.writeText(pendingMyshipPayload.clipboardText);
             } catch (clipErr) {}
 
-            // 若已經預扣完成（買家從賣貨便切回頁面再次點擊），直接重開賣場而不重複扣庫存
             if (pendingMyshipPayload.reserved) {
                 showToast('📋 已重新複製明細，正在開啟賣貨便...');
                 window.open(activeInstockUrl, '_blank');
@@ -1959,7 +2016,6 @@
                     }
                 }
 
-                // 標記已預扣，並更新前台庫存與清空購物車
                 pendingMyshipPayload.reserved = true;
                 cart.forEach(item => {
                     const targetProd = productsDatabase.find(p => p.name === item.product.name);
@@ -1971,13 +2027,11 @@
                 updateCartUI();
                 renderProducts();
 
-                // 更新提示文字，且不自動關閉視窗
                 const shipNoteEl = document.getElementById('myship-confirm-ship-note');
                 if (shipNoteEl) {
                     shipNoteEl.innerHTML = `<span class="text-emerald-700 font-bold">✅ 庫存已為您保留 30 分鐘（單號：${pendingMyshipPayload.orderId}）！</span><br>若剛才未貼上明細，可點上方「再複製一次」；完成賣貨便下單後，請自行點擊下方「已完成下單，關閉視窗」。`;
                 }
 
-                // 將左側「返回修改」按鈕自動切換為「已完成下單，關閉視窗」
                 const cancelCloseBtn = document.getElementById('myship-cancel-close-btn');
                 if (cancelCloseBtn) {
                     cancelCloseBtn.innerText = '已完成下單，關閉視窗';
@@ -2109,13 +2163,10 @@
                 if (isBankMode) {
                     bankBox.classList.remove('hidden');
                     document.getElementById('success-bank-amount').innerText = `應匯：NT$ ${verifiedTotal.toLocaleString()}`;
-                    
-                    // 完全由後端回傳，不在前端寫死帳號
                     bankTextEl.innerText = result.bankInfo || '請點擊下方按鈕前往 LINE@ 取得匯款帳號';
                     bankTextEl.dataset.account = result.bankAccount || '';
-
                     document.getElementById('success-modal-desc').innerText =
-                        '請先複製上方帳號完成匯款，並點擊下方綠色按鈕至 LINE@ 傳送訂單編號完成綁定與回報帳號後五碼！';
+                        '請先複製上方純數字帳號完成匯款，並點擊下方綠色按鈕至 LINE@ 傳送訂單編號完成綁定與回報帳號後五碼！';
                     document.getElementById('success-line-btn-label').innerText = '前往 LINE@ 綁定編號並回報後五碼';
                 } else {
                     bankBox.classList.add('hidden');
@@ -2311,12 +2362,22 @@
                 showToast("請先設定試算表網址！");
                 return;
             }
-            showToast("⏳ 正在從試算表讀取所有訂單...");
+            showToast("⏳ 正在從試算表讀取所有訂單與流量...");
             try {
                 const res = await fetch(`${googleSheetUrl}?action=getOrders`);
                 const result = await res.json();
                 if (result.status === "success" && Array.isArray(result.orders)) {
                     orders = result.orders;
+                    if (result.viewStats) {
+                        const todayEl = document.getElementById('stat-today-views');
+                        const totalEl = document.getElementById('stat-total-views');
+                        const threadsEl = document.getElementById('stat-src-threads');
+                        const lineEl = document.getElementById('stat-src-line');
+                        if (todayEl) todayEl.innerText = Number(result.viewStats.todayViews || 0).toLocaleString();
+                        if (totalEl) totalEl.innerText = Number(result.viewStats.totalViews || 0).toLocaleString();
+                        if (threadsEl) threadsEl.innerText = Number(result.viewStats.threadsViews || 0).toLocaleString();
+                        if (lineEl) lineEl.innerText = Number(result.viewStats.lineViews || 0).toLocaleString();
+                    }
                     updateStats();
                     renderOrdersTable();
                     showToast(`✅ 成功載入 ${orders.length} 筆訂單！`);
@@ -2484,12 +2545,6 @@
             const myshipInput = document.getElementById('myship-store-url');
             if (myshipInput && myshipStoreUrl) myshipInput.value = myshipStoreUrl;
 
-            // 依裝置螢幕寬度設定「系列標籤快選」初始展開或收合狀態
-            const seriesBody = document.getElementById('series-sidebar-body');
-            const seriesIcon = document.getElementById('series-chevron-icon');
-            if (seriesBody) seriesBody.classList.toggle('hidden', !isSeriesSidebarOpen);
-            if (seriesIcon) seriesIcon.style.transform = isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-
             try {
                 const savedBuyer = JSON.parse(localStorage.getItem('pa_buyer_info') || '{}');
                 if (savedBuyer.name) document.getElementById('cust-name').value = savedBuyer.name;
@@ -2498,16 +2553,24 @@
                 if (savedBuyer.storeName) document.getElementById('cust-store').value = savedBuyer.storeName;
             } catch (e) {}
 
+            // 還原「隱藏售完」開關上次狀態
             try {
                 const savedHideSoldOut = localStorage.getItem('pa_hide_soldout') === '1';
                 const hideCheckbox = document.getElementById('hide-soldout-filter');
                 if (hideCheckbox) hideCheckbox.checked = savedHideSoldOut;
             } catch (e) {}
-            
+
+            // 依裝置螢幕寬度設定「系列標籤快選」初始展開或收合狀態
+            const seriesBody = document.getElementById('series-sidebar-body');
+            const seriesIcon = document.getElementById('series-chevron-icon');
+            if (seriesBody) seriesBody.classList.toggle('hidden', !isSeriesSidebarOpen);
+            if (seriesIcon) seriesIcon.style.transform = isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+
             selectCategory('all');
             updateCategoryBadges();
             updateCartUI();
             syncProductsFromSheet();
+            trackStoreView('page');
         };
     </script>
 </body>
