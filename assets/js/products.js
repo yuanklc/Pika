@@ -41,10 +41,10 @@ export function findProductById(productId) {
         || null;
 }
 
-// 售完定義：庫存 <= 0 且非預購。預購商品即使庫存為 0，也不是售完，
-// 仍維持預購顯示與價格（見 renderProducts / openGalleryModal）。
+// 售完定義：庫存 <= 0 就是售完，預購也一樣。預購有名額上限，
+// 試算表數量就是剩餘名額，0 件表示名額已滿，不可再下單。
 export function isSoldOutProduct(prod) {
-    return getRemainingStock(prod) <= 0 && prod.type !== 'preorder';
+    return getRemainingStock(prod) <= 0;
 }
 
 // 寫入商品深連結，保留現有查詢參數（例如 UTM）。
@@ -293,9 +293,9 @@ export function renderProducts() {
     });
 
     filtered.sort((a, b) => {
-        // 售完排序與顯示共用同一定義：庫存 <= 0 且非預購才算售完。
-        const aSoldOut = getRemainingStock(a) <= 0 && a.type !== 'preorder';
-        const bSoldOut = getRemainingStock(b) <= 0 && b.type !== 'preorder';
+        // 售完排序與顯示共用同一定義（見 isSoldOutProduct）：庫存 <= 0 就是售完，預購也一樣。
+        const aSoldOut = isSoldOutProduct(a);
+        const bSoldOut = isSoldOutProduct(b);
 
         if (aSoldOut !== bSoldOut) {
             return aSoldOut ? 1 : -1;
@@ -466,7 +466,7 @@ export function openGalleryModal(productName, startIndex = 0, opts = {}) {
     state.activeGalleryIndex = Math.max(0, Math.min(startIndex, imgs.length - 1));
 
     const remaining = getRemainingStock(prod);
-    // 售完 = 庫存 <= 0 且非預購；預購即使庫存為 0 仍顯示預購與價格。
+    // 售完 = 庫存 <= 0，預購也一樣（見 isSoldOutProduct）。
     const isSoldOut = isSoldOutProduct(prod);
 
     // 深連結：開燈箱時把 ?product= 寫入網址（保留 UTM 等參數）；

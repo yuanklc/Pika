@@ -27,18 +27,17 @@ export function addToCartByName(productName) {
     if (!product) return;
 
     const maxStock = getRemainingStock(product);
-    // 售完定義與 products.js 共用：庫存 <= 0 且非預購才算售完。
-    // 預購商品即使庫存為 0 仍可加入（預購名額由後端／試算表控管），
-    // 庫存 > 0 時仍受上限限制；非預購庫存 <= 0 時擋下。
-    if (maxStock <= 0 && product.type !== 'preorder') {
+    // 售完定義與 products.js 共用：庫存 <= 0 就是售完，預購也一樣
+    // （預購有名額上限，試算表數量就是剩餘名額），庫存 <= 0 時擋下。
+    if (maxStock <= 0) {
         showToast('⚠️ 此商品已售完！');
         return;
     }
 
     const existing = state.cart.find(i => i.product.name === productName);
     if (existing) {
-        // 庫存 > 0 時才受上限限制；預購庫存為 0 時不設上限。
-        if (maxStock > 0 && existing.quantity + 1 > maxStock) {
+        // 數量受剩餘名額上限限制，現貨與預購都一樣。
+        if (existing.quantity + 1 > maxStock) {
             showToast(`⚠️ 庫存僅剩 ${maxStock} 件，已達上限！`);
             return;
         }
@@ -55,9 +54,8 @@ export function updateCartQtyByName(productName, delta) {
     if (item) {
         if (delta > 0) {
             const maxStock = getRemainingStock(item.product);
-            // 預購庫存為 0 時不設上限（與 addToCartByName 的售完定義一致）；
-            // 庫存 > 0 時仍受上限限制。
-            if (maxStock > 0 && item.quantity + delta > maxStock) {
+            // 數量受剩餘名額上限限制，現貨與預購都一樣。
+            if (item.quantity + delta > maxStock) {
                 showToast(`⚠️ 庫存僅剩 ${maxStock} 件！`);
                 return;
             }
