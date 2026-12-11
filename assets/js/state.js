@@ -21,6 +21,7 @@ export const state = {
 
     cart: [],
     orders: [],
+    viewStatsByDate: [],
     currentOrderTab: 'ALL',
 
     isAdminLoggedIn: false,

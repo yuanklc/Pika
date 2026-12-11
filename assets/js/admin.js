@@ -366,6 +366,58 @@ export function updateStats() {
     document.getElementById('stat-total-revenue').innerText = '$' + rev.toLocaleString();
 }
 
+// ---- 流量統計重寫 2026-12-12：日期為主、項目為輔（近 7 天） ----
+// 後端回傳 viewStatsByDate（見流量重寫設計第 7.2 節）；若後端尚未更新，
+// 沒有這個欄位時顯示提示，不把舊累計數硬塞進日期表。
+export function renderTrafficByDate(viewStatsByDate) {
+    const dateBody = document.getElementById('traffic-by-date-body');
+    const dateNote = document.getElementById('traffic-by-date-note');
+    const prodBody = document.getElementById('traffic-products-body');
+    const prodNote = document.getElementById('traffic-products-note');
+    if (!dateBody || !prodBody) return;
+
+    const rows = Array.isArray(viewStatsByDate) ? viewStatsByDate.slice(0, 7) : [];
+    if (rows.length === 0) {
+        if (dateNote) dateNote.textContent = '尚無按日期的流量資料（後端 Code.gs 尚未更新為新版，或改版後還沒有進站紀錄）。';
+        if (prodNote) prodNote.textContent = '尚無按日期的商品點擊資料。';
+        dateBody.innerHTML = '';
+        prodBody.innerHTML = '';
+        return;
+    }
+    if (dateNote) dateNote.textContent = '近 7 天，日期由新到舊。進站是每 session 算 1 次；商品點擊是同一人同一天同一件只算 1 次。';
+    if (prodNote) prodNote.textContent = '同一天同一件商品的點擊次數，依日期由新到舊、次數由多到少。';
+
+    const num = (v) => Number(v || 0).toLocaleString();
+    dateBody.innerHTML = rows.map((r) => {
+        const total = Number(r.total || 0) || (Number(r.direct || 0) + Number(r.google || 0) + Number(r.threads || 0) + Number(r.line || 0) + Number(r.instagram || 0) + Number(r.other || 0));
+        return `<tr class="border-t border-stone-100 text-xs">
+            <td class="px-3 py-2 font-mono whitespace-nowrap">${escapeHtml(String(r.date || ''))}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.direct)}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.google)}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.threads)}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.line)}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.instagram)}</td>
+            <td class="px-3 py-2 text-right font-mono">${num(r.other)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold">${num(total)}</td>
+        </tr>`;
+    }).join('');
+
+    const prodRows = [];
+    rows.forEach((r) => {
+        (Array.isArray(r.products) ? r.products : []).forEach((p) => {
+            prodRows.push({ date: r.date, name: p.productName || p.productId || '', count: Number(p.count || 0) });
+        });
+    });
+    prodRows.sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.count - a.count);
+    prodBody.innerHTML = prodRows.length === 0
+        ? ''
+        : prodRows.map((p) => `<tr class="border-t border-stone-100 text-xs">
+            <td class="px-3 py-2 font-mono whitespace-nowrap">${escapeHtml(String(p.date || ''))}</td>
+            <td class="px-3 py-2">${escapeHtml(String(p.name || ''))}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold">${num(p.count)}</td>
+        </tr>`).join('');
+}
+
 export async function refreshOrdersFromSheet() {
     if (!state.googleSheetUrl) {
         showToast("請先設定試算表網址！");
@@ -377,6 +429,8 @@ export async function refreshOrdersFromSheet() {
         const result = await res.json();
         if (result.status === "success" && Array.isArray(result.orders)) {
             state.orders = result.orders;
+            state.viewStatsByDate = Array.isArray(result.viewStatsByDate) ? result.viewStatsByDate : [];
+            renderTrafficByDate(state.viewStatsByDate);
             if (result.viewStats) {
                 const todayEl = document.getElementById('stat-today-views');
                 const totalEl = document.getElementById('stat-total-views');

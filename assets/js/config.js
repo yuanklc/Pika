@@ -14,6 +14,11 @@ export const FREE_SHIPPING_BANK = 2000;
 
 export const MY_LINE_OA_ID = '@730clyju';
 
+// GA4 測量 ID，格式 G-XXXXXXXXXX。填入後才會載入追蹤碼，
+// 未填（空字串）時 analytics.js 會直接略過，不影響網站。
+// 取得方式：Google Analytics > 建立資源 > 網頁資料串流 > 複製 G- 開頭的 ID。
+export const GA_MEASUREMENT_ID = 'G-JHDPZ58YZF';
+
 export const CATEGORY_NAMES = {
     all: '所有商品',
     doll: '娃娃 / 吊飾',
