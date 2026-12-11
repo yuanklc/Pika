@@ -4,6 +4,9 @@
 // 商品深連結 ?product=（穩定 id 優先，無 id 時 fallback 為
 // encodeURIComponent(商品名稱)）、
 // XSS 跳脫（商品名稱、描述、系列標籤經 escapeHtml）。
+// SEO（2026-12-10）：syncProductsFromSheet 完成後，updateProductJsonLd()
+// 為有售價的商品動態產生 Product JSON-LD（售完為 OutOfStock，
+// 價格為 0 或無價的商品不出 offers），每次重建前先清掉舊的。
 // 注意：
 // - 原全域變數改為 state.js 的 state 物件屬性（state.productsDatabase 等），
 //   因為 ES 模組的 import 綁定不可由匯入端重新賦值；讀寫語義與原碼相同。
@@ -45,6 +48,46 @@ export function findProductById(productId) {
 // 試算表數量就是剩餘名額，0 件表示名額已滿，不可再下單。
 export function isSoldOutProduct(prod) {
     return getRemainingStock(prod) <= 0;
+}
+
+// ==================== 商品 Product 結構化資料（SEO） ====================
+// 商品同步完成後，為每件有售價的商品產生 Product JSON-LD，放進 head。
+// 每次重建前先清掉舊的，避免重複累積；只影響結構化資料，
+// 不動價格顯示、購物車、預購名額等任何商業邏輯。
+function updateProductJsonLd() {
+    document.querySelectorAll('script#product-jsonld').forEach(el => el.remove());
+    const graph = state.productsDatabase
+        .map(prod => {
+            const price = Number(prod.price);
+            const item = {
+                '@type': 'Product',
+                name: prod.name,
+                url: 'https://yuanklc.github.io/Pika/?product=' + getProductId(prod),
+            };
+            if (typeof prod.description === 'string' && prod.description.trim()) {
+                item.description = prod.description.trim();
+            }
+            // 只有售價 > 0 才出 offers；售完、無價或價格為 0 的商品不寫價格。
+            if (Number.isFinite(price) && price > 0) {
+                item.offers = {
+                    '@type': 'Offer',
+                    price: price,
+                    priceCurrency: 'TWD',
+                    availability: getRemainingStock(prod) > 0
+                        ? 'https://schema.org/InStock'
+                        : 'https://schema.org/OutOfStock',
+                };
+            }
+            return item;
+        });
+    const script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'product-jsonld';
+    script.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': graph,
+    });
+    document.head.appendChild(script);
 }
 
 // 寫入商品深連結，保留現有查詢參數（例如 UTM）。
@@ -587,6 +630,7 @@ export async function syncProductsFromSheet() {
         state.isProductsLoading = false;
         renderSeriesSidebar();
         renderProducts();
+        updateProductJsonLd();
         openProductFromUrl();
         return;
     }
@@ -602,6 +646,7 @@ export async function syncProductsFromSheet() {
         updateCategoryBadges();
         renderSeriesSidebar();
         renderProducts();
+        updateProductJsonLd();
         // 深連結：商品同步完成後，若網址有 ?product= 且找得到商品，
         // 自動開啟該商品燈箱；找不到時靜默顯示首頁，不報錯。
         openProductFromUrl();
