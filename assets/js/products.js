@@ -502,7 +502,7 @@ export function openGalleryModal(productName, startIndex = 0, opts = {}) {
     const prod = state.productsDatabase.find(p => p.name === productName);
     if (!prod) return;
 
-    trackStoreView('product', prod.name);
+    trackStoreView('product', prod.name, prod.id || '');
 
     state.activeGalleryProduct = prod;
     const imgs = getProductImages(prod);

@@ -32,6 +32,7 @@
 //   - admin.js：本任務產出的 13 個 export（見下方）
 
 import { MY_LINE_OA_ID } from './config.js';
+import { initAnalytics } from './analytics.js';
 import { state } from './state.js';
 import { trackView as trackStoreView } from './api.js';
 import {
@@ -135,6 +136,7 @@ window.handleCartProceed = handleCartProceed;
 window.addEventListener('popstate', handleDeepLinkPopState);
 
 initGallerySwipe();
+initAnalytics();
 
 window.onload = function () {
     const baseLineUrl = `https://line.me/R/ti/p/${MY_LINE_OA_ID}`;

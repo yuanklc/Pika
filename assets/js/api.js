@@ -23,19 +23,72 @@ function buildGetUrl(baseUrl, action) {
     return baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'action=' + action;
 }
 
+function normalizeSourceParam_(value) {
+    const v = String(value || '').trim().toLowerCase();
+    if (!v) return '';
+    if (v.includes('thread')) return 'threads';
+    if (v.includes('line')) return 'line';
+    if (v.includes('google')) return 'google';
+    if (v.includes('instagram') || v === 'ig') return 'instagram';
+    // Facebook 不經營，不獨立列，歸入 other（由呼叫端在 referrer 階段處理）
+    return 'other';
+}
+
 function detectTrafficSource() {
     try {
         const params = new URLSearchParams(window.location.search);
-        const srcParam = (params.get('src') || params.get('utm_source') || '').trim().toLowerCase();
-        if (srcParam.includes('thread')) return 'threads';
-        if (srcParam.includes('line')) return 'line';
+        // 1. UTM / src 最優先（發文連結帶的 UTM 一定認得到）
+        const utm = normalizeSourceParam_(params.get('utm_source') || params.get('src') || '');
+        if (utm) return utm;
 
         const ref = (document.referrer || '').toLowerCase();
         const ua = (navigator.userAgent || '').toLowerCase();
-        if (ref.includes('threads.net') || ua.includes('barcelona')) return 'threads';
-        if (ref.includes('line.me') || ua.includes('line/')) return 'line';
+        // 2. referrer 網域
+        if (ref.includes('google.')) return 'google';
+        if (ref.includes('threads.net')) return 'threads';
+        if (ref.includes('line.me')) return 'line';
+        if (ref.includes('instagram.com')) return 'instagram';
+        if (ref) return 'other';
+        // 3. User-Agent（App 內瀏覽器）
+        if (ua.includes('barcelona')) return 'threads';
+        if (ua.includes('line/')) return 'line';
+        if (ua.includes('instagram')) return 'instagram';
     } catch (e) {}
+    // 4. 以上皆無 → direct（打網址、書籤、App 吃掉來源等）
     return 'direct';
+}
+
+function isInternalTraffic_() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('optout') === '1') {
+            try {
+                localStorage.setItem('ga_opt_out', '1');
+                localStorage.setItem('pa_opt_out', '1');
+            } catch (e) {}
+            return true;
+        }
+        if (params.get('optin') === '1') {
+            try {
+                localStorage.removeItem('ga_opt_out');
+                localStorage.removeItem('pa_opt_out');
+            } catch (e) {}
+        }
+        if (localStorage.getItem('ga_opt_out') === '1') return true;
+        if (localStorage.getItem('pa_opt_out') === '1') return true;
+        const host = window.location.hostname || '';
+        if (host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:') return true;
+    } catch (e) {}
+    return false;
+}
+
+function taiwanDateStr_() {
+    try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    } catch (e) {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
 }
 
 // ---- 通用 POST ----
@@ -62,13 +115,26 @@ export async function fetchProducts() {
 // ---- 流量追蹤 ----
 
 // 原始 trackStoreView：page 類型每 session 只送一次；失敗靜默忽略（.catch(() => {})）
-export function trackView(viewType = 'page', productName = '') {
+// 重寫 2026-12-12：來源定義見流量重寫設計；自我排除（opt-out / localhost）
+// 先檢查；商品點擊改為同一人同一天同一件只算一次（localStorage 去重）。
+export function trackView(viewType = 'page', productName = '', productId = '') {
     if (!state.googleSheetUrl || !state.googleSheetUrl.includes('/exec')) return;
+    if (isInternalTraffic_()) return;
 
     if (viewType === 'page') {
         try {
             if (sessionStorage.getItem('pa_page_viewed') === '1') return;
             sessionStorage.setItem('pa_page_viewed', '1');
+        } catch (e) {}
+    }
+
+    if (viewType === 'product') {
+        try {
+            const keyBase = String(productId || productName || '').trim();
+            if (!keyBase) return;
+            const dedupKey = 'pa_product_viewed_' + taiwanDateStr_() + '_' + encodeURIComponent(keyBase);
+            if (localStorage.getItem(dedupKey) === '1') return;
+            localStorage.setItem(dedupKey, '1');
         } catch (e) {}
     }
 
@@ -80,6 +146,7 @@ export function trackView(viewType = 'page', productName = '') {
             action: 'trackView',
             viewType: viewType,
             productName: productName,
+            productId: productId || '',
             source: source
         })
     }).catch(() => {});

@@ -396,6 +396,50 @@
                 </div>
             </div>
 
+            <!-- 流量統計重寫 2026-12-12：日期為主、項目為輔（近 7 天） -->
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 bg-stone-50 border-b border-stone-200">
+                    <h3 class="font-bold text-sm text-stone-900">近 7 天進站來源</h3>
+                    <p id="traffic-by-date-note" class="text-xs text-stone-500 mt-1">按「從試算表重新同步訂單與流量」後顯示。</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[640px]">
+                        <thead>
+                            <tr class="text-xs text-stone-500 text-left">
+                                <th class="px-3 py-2 font-medium">日期</th>
+                                <th class="px-3 py-2 font-medium text-right">直接</th>
+                                <th class="px-3 py-2 font-medium text-right">Google</th>
+                                <th class="px-3 py-2 font-medium text-right">Threads</th>
+                                <th class="px-3 py-2 font-medium text-right">LINE@</th>
+                                <th class="px-3 py-2 font-medium text-right">Instagram</th>
+                                <th class="px-3 py-2 font-medium text-right">其他</th>
+                                <th class="px-3 py-2 font-medium text-right">合計</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traffic-by-date-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+                <div class="p-4 bg-stone-50 border-b border-stone-200">
+                    <h3 class="font-bold text-sm text-stone-900">近 7 天商品點擊</h3>
+                    <p id="traffic-products-note" class="text-xs text-stone-500 mt-1">同一人同一天同一件只算一次。</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[480px]">
+                        <thead>
+                            <tr class="text-xs text-stone-500 text-left">
+                                <th class="px-3 py-2 font-medium">日期</th>
+                                <th class="px-3 py-2 font-medium">商品</th>
+                                <th class="px-3 py-2 font-medium text-right">點擊次數</th>
+                            </tr>
+                        </thead>
+                        <tbody id="traffic-products-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
                 <div class="p-4 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <h3 class="font-bold text-sm text-stone-900 flex items-center space-x-2">
