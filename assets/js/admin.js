@@ -146,6 +146,7 @@ export async function handleAdminLogin(e) {
         const result = await res.json();
 
         if (result && result.status === 'success') {
+            if (result.token) sessionStorage.setItem('pa_admin_token', result.token);
             state.isAdminLoggedIn = true;
             closeAdminAuthModal();
             document.getElementById('admin-nav-group').classList.remove('hidden');
@@ -165,6 +166,7 @@ export async function handleAdminLogin(e) {
 }
 
 export function lockAdminMode() {
+    sessionStorage.removeItem('pa_admin_token');
     state.isAdminLoggedIn = false;
     document.getElementById('admin-nav-group').classList.add('hidden');
     switchTab('store');
@@ -305,6 +307,7 @@ export async function changeOrderStatus(orderId, newStatus) {
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
                     action: 'updateStatus',
+                    token: sessionStorage.getItem('pa_admin_token') || '',
                     orderId: order.orderId,
                     newStatus: newStatus,
                     newStatusLabel: ORDER_STATUS_MAP[newStatus].label,
@@ -425,7 +428,7 @@ export async function refreshOrdersFromSheet() {
     }
     showToast("⏳ 正在從試算表讀取所有訂單與流量...");
     try {
-        const res = await fetch(`${state.googleSheetUrl}?action=getOrders`);
+        const res = await fetch(`${state.googleSheetUrl}?action=getOrders&token=${encodeURIComponent(sessionStorage.getItem('pa_admin_token') || '')}`);
         const result = await res.json();
         if (result.status === "success" && Array.isArray(result.orders)) {
             state.orders = result.orders;
@@ -444,6 +447,8 @@ export async function refreshOrdersFromSheet() {
             updateStats();
             renderOrdersTable();
             showToast(`✅ 成功載入 ${state.orders.length} 筆訂單！`);
+        } else if (result && result.status === 'error') {
+            showToast('🔒 後台登入已過期，請登出後重新登入');
         }
     } catch (err) {
         console.error("讀取訂單異常:", err);
