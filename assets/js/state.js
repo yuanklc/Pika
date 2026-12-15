@@ -17,7 +17,7 @@ export const state = {
 
     activeCategory: 'all',
     activeSeries: 'all',
-    isSeriesSidebarOpen: (typeof window !== 'undefined') ? window.innerWidth >= 1024 : false,
+    isSeriesSidebarOpen: false,
 
     cart: [],
     orders: [],

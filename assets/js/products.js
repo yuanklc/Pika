@@ -165,12 +165,10 @@ export function handleDeepLinkPopState() {
 }
 
 // ==================== 系列側欄 ====================
-export function toggleSeriesSidebar() {
-    state.isSeriesSidebarOpen = !state.isSeriesSidebarOpen;
-    const body = document.getElementById('series-sidebar-body');
-    const icon = document.getElementById('series-chevron-icon');
-    if (body) body.classList.toggle('hidden', !state.isSeriesSidebarOpen);
-    if (icon) icon.style.transform = state.isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+export function toggleSeriesSidebar(force) {
+    state.isSeriesSidebarOpen = (typeof force === 'boolean') ? force : !state.isSeriesSidebarOpen;
+    const wrapper = document.getElementById('series-sidebar-wrapper');
+    if (wrapper) wrapper.classList.toggle('-translate-x-full', !state.isSeriesSidebarOpen);
 }
 
 
@@ -204,8 +202,8 @@ export function selectSeries(seriesName) {
     renderSeriesSidebar();
     renderProducts();
 
-    if (window.innerWidth < 1024 && state.isSeriesSidebarOpen) {
-        toggleSeriesSidebar();
+    if (state.isSeriesSidebarOpen) {
+        toggleSeriesSidebar(false);
     }
 }
 
@@ -238,8 +236,8 @@ export function renderSeriesSidebar() {
     allBtn.type = 'button';
     allBtn.onclick = () => selectSeries('all');
     allBtn.className = state.activeSeries === 'all'
-        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white flex items-center justify-between transition text-left'
-        : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-between transition text-left';
+        ? 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-stone-900 text-white flex items-center gap-1.5 transition text-left'
+        : 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center gap-1.5 transition text-left';
     allBtn.innerHTML = `<span>🏷️ 全部系列</span>`;
     container.appendChild(allBtn);
 
@@ -257,8 +255,8 @@ export function renderSeriesSidebar() {
         btn.type = 'button';
         btn.onclick = () => selectSeries(tag);
         btn.className = isSelected
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs flex items-center justify-between gap-2 transition text-left'
-            : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-50 hover:bg-amber-50 text-stone-700 hover:text-amber-900 border border-stone-200/80 flex items-center justify-between gap-2 transition text-left';
+            ? 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 text-white shadow-xs flex items-center gap-1.5 transition text-left'
+            : 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-medium bg-stone-50 hover:bg-amber-50 text-stone-700 hover:text-amber-900 border border-stone-200/80 flex items-center gap-1.5 transition text-left';
         btn.innerHTML = `
             <span class="truncate"># ${escapeHtml(tag)}</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/25 text-white' : 'bg-stone-200 text-stone-700'}">${seriesCounts[tag]}</span>
