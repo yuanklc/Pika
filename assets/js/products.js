@@ -173,6 +173,19 @@ export function toggleSeriesSidebar() {
     if (icon) icon.style.transform = state.isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
 }
 
+
+// 專區深連結：?series=30周年 直接篩選該系列（Threads 連結用）
+export function applySeriesFromUrl() {
+    try {
+        const series = new URLSearchParams(window.location.search).get('series');
+        if (series) {
+            state.activeSeries = series;
+            const indicator = document.getElementById('active-series-indicator');
+            if (indicator) indicator.classList.remove('hidden');
+        }
+    } catch (e) {}
+}
+
 export function selectSeries(seriesName) {
     state.activeSeries = seriesName;
     const indicator = document.getElementById('active-series-indicator');
@@ -628,6 +641,7 @@ export function initGallerySwipe() {
 export async function syncProductsFromSheet() {
     if (!state.googleSheetUrl || !state.googleSheetUrl.includes('/exec')) {
         state.isProductsLoading = false;
+        applySeriesFromUrl();
         renderSeriesSidebar();
         renderProducts();
         updateProductJsonLd();
@@ -644,6 +658,7 @@ export async function syncProductsFromSheet() {
     } finally {
         state.isProductsLoading = false;
         updateCategoryBadges();
+        applySeriesFromUrl();
         renderSeriesSidebar();
         renderProducts();
         updateProductJsonLd();
