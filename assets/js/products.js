@@ -378,6 +378,9 @@ export function renderProducts() {
     });
 
     filtered.sort((a, b) => {
+        const soldA = isSoldOutProduct(a) ? 1 : 0;
+        const soldB = isSoldOutProduct(b) ? 1 : 0;
+        if (soldA !== soldB) return soldA - soldB;
         // 售完排序與顯示共用同一定義（見 isSoldOutProduct）：庫存 <= 0 就是售完，預購也一樣。
         const aSoldOut = isSoldOutProduct(a);
         const bSoldOut = isSoldOutProduct(b);
@@ -482,7 +485,7 @@ export function renderProducts() {
                </div>`;
 
         imgBox.innerHTML = `
-            <img data-card-img="${escapedNameAttr}" src="${imgs[curIdx]}" alt="${escapedNameAttr}" class="w-full h-full object-cover ${isSoldOut ? 'grayscale' : 'group-hover:scale-105'} transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/fff7ed/9a3412?text=Pika__Ann'">
+            <img loading="lazy" decoding="async" data-card-img="${escapedNameAttr}" src="${imgs[curIdx]}" alt="${escapedNameAttr}" class="w-full h-full object-cover ${isSoldOut ? 'grayscale' : 'group-hover:scale-105'} transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/fff7ed/9a3412?text=Pika__Ann'">
             <div class="absolute top-2 left-2">
                 ${isSoldOut
                     ? `<span class="bg-stone-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm flex items-center space-x-1">
