@@ -378,9 +378,6 @@ export function renderProducts() {
     });
 
     filtered.sort((a, b) => {
-        const soldA = isSoldOutProduct(a) ? 1 : 0;
-        const soldB = isSoldOutProduct(b) ? 1 : 0;
-        if (soldA !== soldB) return soldA - soldB;
         // 售完排序與顯示共用同一定義（見 isSoldOutProduct）：庫存 <= 0 就是售完，預購也一樣。
         const aSoldOut = isSoldOutProduct(a);
         const bSoldOut = isSoldOutProduct(b);
