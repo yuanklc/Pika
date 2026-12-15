@@ -42,6 +42,7 @@ import {
     toggleHideSoldOut,
     toggleSeriesSidebar,
     selectSeries,
+    openSeriesSection,
     switchCardImage,
     openGalleryModal,
     closeGalleryModal,
@@ -108,6 +109,7 @@ window.closeGalleryModal = closeGalleryModal;
 window.stepGallery = stepGallery;
 window.switchCardImage = switchCardImage;
 window.selectSeries = selectSeries;
+window.openSeriesSection = openSeriesSection;
 window.openGalleryModal = openGalleryModal;
 window.copyProductLink = copyProductLink;
 // cart.js

@@ -186,6 +186,15 @@ export function applySeriesFromUrl() {
     } catch (e) {}
 }
 
+
+// 專區橫幅：先切回全部分類再篩系列，避免分類與系列互相卡住看不到商品
+export function openSeriesSection(seriesName) {
+    selectCategory('all');
+    selectSeries(seriesName);
+    const grid = document.getElementById('products-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+}
+
 export function selectSeries(seriesName) {
     state.activeSeries = seriesName;
     const indicator = document.getElementById('active-series-indicator');
