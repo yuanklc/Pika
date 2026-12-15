@@ -42,6 +42,8 @@ import {
     toggleHideSoldOut,
     toggleSeriesSidebar,
     selectSeries,
+    openSeriesSection,
+    clearSeriesFilter,
     switchCardImage,
     openGalleryModal,
     closeGalleryModal,
@@ -108,6 +110,8 @@ window.closeGalleryModal = closeGalleryModal;
 window.stepGallery = stepGallery;
 window.switchCardImage = switchCardImage;
 window.selectSeries = selectSeries;
+window.openSeriesSection = openSeriesSection;
+window.clearSeriesFilter = clearSeriesFilter;
 window.openGalleryModal = openGalleryModal;
 window.copyProductLink = copyProductLink;
 // cart.js
@@ -174,11 +178,8 @@ window.onload = function () {
         if (hideCheckbox) hideCheckbox.checked = savedHideSoldOut;
     } catch (e) {}
 
-    // 依裝置螢幕寬度設定「系列標籤快選」初始展開或收合狀態
-    const seriesBody = document.getElementById('series-sidebar-body');
-    const seriesIcon = document.getElementById('series-chevron-icon');
-    if (seriesBody) seriesBody.classList.toggle('hidden', !state.isSeriesSidebarOpen);
-    if (seriesIcon) seriesIcon.style.transform = state.isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    // 系列標籤抽屜預設收合，靠左側浮動按鈕開合
+    state.isSeriesSidebarOpen = false;
 
     selectCategory('all');
     updateCategoryBadges();

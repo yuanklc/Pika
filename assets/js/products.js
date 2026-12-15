@@ -165,12 +165,52 @@ export function handleDeepLinkPopState() {
 }
 
 // ==================== 系列側欄 ====================
-export function toggleSeriesSidebar() {
-    state.isSeriesSidebarOpen = !state.isSeriesSidebarOpen;
-    const body = document.getElementById('series-sidebar-body');
-    const icon = document.getElementById('series-chevron-icon');
-    if (body) body.classList.toggle('hidden', !state.isSeriesSidebarOpen);
-    if (icon) icon.style.transform = state.isSeriesSidebarOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+export function toggleSeriesSidebar(force) {
+    state.isSeriesSidebarOpen = (typeof force === 'boolean') ? force : !state.isSeriesSidebarOpen;
+    const wrapper = document.getElementById('series-sidebar-wrapper');
+    if (wrapper) wrapper.classList.toggle('-translate-x-full', !state.isSeriesSidebarOpen);
+}
+
+
+// 專區深連結：?series=30周年 直接篩選該系列（Threads 連結用）
+export function applySeriesFromUrl() {
+    try {
+        const series = new URLSearchParams(window.location.search).get('series');
+        if (series) {
+            state.activeSeries = series;
+            const indicator = document.getElementById('active-series-indicator');
+            if (indicator) indicator.classList.remove('hidden');
+        }
+    } catch (e) {}
+}
+
+
+// 專區橫幅：先切回全部分類再篩系列，避免分類與系列互相卡住看不到商品
+export function openSeriesSection(seriesName) {
+    selectCategory('all');
+    selectSeries(seriesName);
+    const grid = document.getElementById('products-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+}
+
+
+// 一鍵清除系列篩選，回到全部商品
+export function clearSeriesFilter() {
+    selectCategory('all');
+    selectSeries('all');
+    const grid = document.getElementById('products-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+}
+
+// 同步「目前只看」提示條顯示
+export function syncActiveSeriesBar() {
+    const bar = document.getElementById('active-series-bar');
+    const name = document.getElementById('active-series-name');
+    if (!bar) return;
+    const active = state.activeSeries && state.activeSeries !== 'all';
+    bar.classList.toggle('hidden', !active);
+    bar.classList.toggle('flex', !!active);
+    if (active && name) name.textContent = state.activeSeries;
 }
 
 export function selectSeries(seriesName) {
@@ -180,10 +220,11 @@ export function selectSeries(seriesName) {
         indicator.classList.toggle('hidden', seriesName === 'all');
     }
     renderSeriesSidebar();
+    syncActiveSeriesBar();
     renderProducts();
 
-    if (window.innerWidth < 1024 && state.isSeriesSidebarOpen) {
-        toggleSeriesSidebar();
+    if (state.isSeriesSidebarOpen) {
+        toggleSeriesSidebar(false);
     }
 }
 
@@ -216,8 +257,8 @@ export function renderSeriesSidebar() {
     allBtn.type = 'button';
     allBtn.onclick = () => selectSeries('all');
     allBtn.className = state.activeSeries === 'all'
-        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white flex items-center justify-between transition text-left'
-        : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-between transition text-left';
+        ? 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-stone-900 text-white flex items-center gap-1.5 transition text-left'
+        : 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-medium bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center gap-1.5 transition text-left';
     allBtn.innerHTML = `<span>🏷️ 全部系列</span>`;
     container.appendChild(allBtn);
 
@@ -235,8 +276,8 @@ export function renderSeriesSidebar() {
         btn.type = 'button';
         btn.onclick = () => selectSeries(tag);
         btn.className = isSelected
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-xs flex items-center justify-between gap-2 transition text-left'
-            : 'px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-50 hover:bg-amber-50 text-stone-700 hover:text-amber-900 border border-stone-200/80 flex items-center justify-between gap-2 transition text-left';
+            ? 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500 text-white shadow-xs flex items-center gap-1.5 transition text-left'
+            : 'px-2 py-1 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-medium bg-stone-50 hover:bg-amber-50 text-stone-700 hover:text-amber-900 border border-stone-200/80 flex items-center gap-1.5 transition text-left';
         btn.innerHTML = `
             <span class="truncate"># ${escapeHtml(tag)}</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isSelected ? 'bg-white/25 text-white' : 'bg-stone-200 text-stone-700'}">${seriesCounts[tag]}</span>
@@ -306,6 +347,7 @@ export function switchCardImage(prodName, newIndex) {
 }
 
 export function renderProducts() {
+    syncActiveSeriesBar();
     const grid = document.getElementById('products-grid');
     if (state.isProductsLoading) {
         grid.innerHTML = `
@@ -440,7 +482,7 @@ export function renderProducts() {
                </div>`;
 
         imgBox.innerHTML = `
-            <img data-card-img="${escapedNameAttr}" src="${imgs[curIdx]}" alt="${escapedNameAttr}" class="w-full h-full object-cover ${isSoldOut ? 'grayscale' : 'group-hover:scale-105'} transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/fff7ed/9a3412?text=Pika__Ann'">
+            <img loading="lazy" decoding="async" data-card-img="${escapedNameAttr}" src="${imgs[curIdx]}" alt="${escapedNameAttr}" class="w-full h-full object-cover ${isSoldOut ? 'grayscale' : 'group-hover:scale-105'} transition-transform duration-300" onerror="this.src='https://placehold.co/400x400/fff7ed/9a3412?text=Pika__Ann'">
             <div class="absolute top-2 left-2">
                 ${isSoldOut
                     ? `<span class="bg-stone-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm flex items-center space-x-1">
@@ -628,6 +670,7 @@ export function initGallerySwipe() {
 export async function syncProductsFromSheet() {
     if (!state.googleSheetUrl || !state.googleSheetUrl.includes('/exec')) {
         state.isProductsLoading = false;
+        applySeriesFromUrl();
         renderSeriesSidebar();
         renderProducts();
         updateProductJsonLd();
@@ -644,6 +687,7 @@ export async function syncProductsFromSheet() {
     } finally {
         state.isProductsLoading = false;
         updateCategoryBadges();
+        applySeriesFromUrl();
         renderSeriesSidebar();
         renderProducts();
         updateProductJsonLd();
