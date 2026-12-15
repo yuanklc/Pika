@@ -347,6 +347,7 @@ export function switchCardImage(prodName, newIndex) {
 }
 
 export function renderProducts() {
+    syncActiveSeriesBar();
     const grid = document.getElementById('products-grid');
     if (state.isProductsLoading) {
         grid.innerHTML = `
