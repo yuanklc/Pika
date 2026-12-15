@@ -43,6 +43,7 @@ import {
     toggleSeriesSidebar,
     selectSeries,
     openSeriesSection,
+    clearSeriesFilter,
     switchCardImage,
     openGalleryModal,
     closeGalleryModal,
@@ -110,6 +111,7 @@ window.stepGallery = stepGallery;
 window.switchCardImage = switchCardImage;
 window.selectSeries = selectSeries;
 window.openSeriesSection = openSeriesSection;
+window.clearSeriesFilter = clearSeriesFilter;
 window.openGalleryModal = openGalleryModal;
 window.copyProductLink = copyProductLink;
 // cart.js

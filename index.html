@@ -315,6 +315,11 @@
 
                 <!-- 右側商品高密度展示 -->
                 <div class="flex-1 w-full min-w-0">
+                    <!-- 系列篩選提示條：看專區時一鍵回全部商品 -->
+                    <div id="active-series-bar" class="hidden mb-3 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <span class="text-xs text-stone-700">目前只看：<b id="active-series-name" class="text-amber-800"></b></span>
+                        <button type="button" onclick="clearSeriesFilter()" class="flex-shrink-0 bg-stone-900 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✕ 看全部商品</button>
+                    </div>
                     <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
                     </div>
                 </div>

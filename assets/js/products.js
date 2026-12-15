@@ -193,6 +193,26 @@ export function openSeriesSection(seriesName) {
     if (grid) grid.scrollIntoView({ behavior: 'smooth' });
 }
 
+
+// 一鍵清除系列篩選，回到全部商品
+export function clearSeriesFilter() {
+    selectCategory('all');
+    selectSeries('all');
+    const grid = document.getElementById('products-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+}
+
+// 同步「目前只看」提示條顯示
+export function syncActiveSeriesBar() {
+    const bar = document.getElementById('active-series-bar');
+    const name = document.getElementById('active-series-name');
+    if (!bar) return;
+    const active = state.activeSeries && state.activeSeries !== 'all';
+    bar.classList.toggle('hidden', !active);
+    bar.classList.toggle('flex', !!active);
+    if (active && name) name.textContent = state.activeSeries;
+}
+
 export function selectSeries(seriesName) {
     state.activeSeries = seriesName;
     const indicator = document.getElementById('active-series-indicator');
@@ -200,6 +220,7 @@ export function selectSeries(seriesName) {
         indicator.classList.toggle('hidden', seriesName === 'all');
     }
     renderSeriesSidebar();
+    syncActiveSeriesBar();
     renderProducts();
 
     if (state.isSeriesSidebarOpen) {
