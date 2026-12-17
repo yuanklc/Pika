@@ -364,6 +364,7 @@ document.getElementById('success-line-btn-label').innerText = '立即前往 LINE
 
 document.getElementById('success-line-link').href = `https://line.me/R/oaMessage/${encodeURIComponent(MY_LINE_OA_ID)}/?${encodeURIComponent(confirmedOrder.orderId)}`;
 document.getElementById('order-success-modal').classList.remove('hidden');
+pollMyshipLink(confirmedOrder.orderId, phone);
 
 } catch (netErr) {
 console.error("發送訂單連線異常:", netErr);
@@ -374,7 +375,34 @@ submitBtn.innerHTML = `<i class="ph ph-paper-plane-tilt text-sm"></i><span>下�
 }
 }
 
+let myshipPollTimer = null;
+async function pollMyshipLink(orderId, phone) {
+    const box = document.getElementById('success-myship-box');
+    const linkEl = document.getElementById('success-myship-link');
+    box.classList.add('hidden');
+    const phoneLast4 = String(phone || '').slice(-4);
+    let tries = 0;
+    const check = async () => {
+        tries++;
+        try {
+            const res = await fetch(`${state.googleSheetUrl}?action=queryOrder&orderId=${encodeURIComponent(orderId)}&phoneLast4=${encodeURIComponent(phoneLast4)}`);
+            const data = await res.json();
+            if (data && data.order && data.order.myshipLink) {
+                linkEl.href = data.order.myshipLink;
+                box.classList.remove('hidden');
+                clearInterval(myshipPollTimer);
+                return;
+            }
+        } catch (e) { /* 繼續輪詢 */ }
+        if (tries >= 40) clearInterval(myshipPollTimer); // 最多等約 10 分鐘
+    };
+    check();
+    clearInterval(myshipPollTimer);
+    myshipPollTimer = setInterval(check, 15000);
+}
+
 export function closeSuccessModal() {
+clearInterval(myshipPollTimer);
 document.getElementById('order-success-modal').classList.add('hidden');
 }
 

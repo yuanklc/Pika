@@ -32,5 +32,7 @@ export const ORDER_STATUS_MAP = {
     'PURCHASING': { label: '海外採購 / 待對帳', color: 'bg-blue-100 text-blue-800' },
     'FLIGHT': { label: '國際空運抵台檢驗中', color: 'bg-purple-100 text-purple-800' },
     'SHIPPED': { label: '已出貨至 7-11 賣貨便', color: 'bg-emerald-100 text-emerald-800' },
-    'COMPLETED': { label: '買家已簽收 (完成交易)', color: 'bg-stone-200 text-stone-800' }
+    'COMPLETED': { label: '買家已簽收 (完成交易)', color: 'bg-stone-200 text-stone-800' },
+    'AUTO_MYSHIP': { label: '自動開賣場', color: 'bg-orange-100 text-orange-800' },
+    'MYSHIP_OPENED': { label: '已開賣場', color: 'bg-teal-100 text-teal-800' }
 };

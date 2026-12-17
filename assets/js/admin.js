@@ -82,6 +82,9 @@ export async function handleBuyerOrderLookup(e) {
                         <span class="text-stone-500 block mb-1">購買明細：</span>
                         <div class="bg-white p-2 rounded-lg border border-stone-200 text-[11px] text-stone-800 leading-relaxed">${escapeHtml(o.itemsSummary)}</div>
                     </div>
+                    ${o.myshipLink ? `
+                    <a href="${escapeHtml(o.myshipLink)}" target="_blank" class="block text-center bg-orange-500 hover:bg-orange-600 text-white py-2.5 rounded-xl text-sm font-black">🛒 點此前往賣貨便確認下單</a>` : `
+                    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-2.5 text-center font-bold">⏳ 賣場建立中，請稍後再查詢，或綁定 LINE@ 接收推播</div>`}
                     <div class="flex justify-between items-center pt-1 font-mono font-bold text-stone-900">
                         <span>應付總額 (含運 $${Number(o.shippingFee || 0)})</span>
                         <span class="text-sm text-amber-700">NT$ ${Number(o.totalAmount).toLocaleString()}</span>
