@@ -221,7 +221,7 @@ export function updateCartUI() {
             btnMyship.className = "p-2 rounded-xl border-2 border-orange-600 bg-orange-50 text-left transition";
             btnBank.className = "p-2 rounded-xl border border-stone-300 bg-white text-left transition hover:border-stone-400";
             proceedBtn.className = "w-full bg-myship hover:bg-orange-700 text-white py-3 rounded-xl font-bold text-xs transition shadow-sm flex items-center justify-center space-x-1.5";
-            proceedBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>預扣庫存、複製明細並前往賣貨便</span>`;
+            proceedBtn.innerHTML = `<i class="ph ph-arrow-square-out text-base"></i><span>填寫資料，系統自動開專屬賣場</span>`;
         } else {
             btnMyship.className = "p-2 rounded-xl border border-stone-300 bg-white text-left transition hover:border-stone-400";
             btnBank.className = "p-2 rounded-xl border-2 border-stone-900 bg-stone-100 text-left transition";

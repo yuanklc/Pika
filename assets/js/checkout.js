@@ -77,41 +77,6 @@ export async function handleCartProceed() {
 if (state.cart.length === 0) return;
 const finance = calculateCartFinance();
 
-if (finance.effectiveMode === 'myship_direct') {
-const activeInstockUrl = (state.myshipStoreUrl && state.myshipStoreUrl.startsWith('http'))? state.myshipStoreUrl: MYSHIP_INSTOCK_URL;
-if (!activeInstockUrl ||!activeInstockUrl.startsWith('http')) {
-showToast('⚠️ 賣家尚未設定現貨賣貨便連結，請改選「匯款」或聯繫 LINE@ 客服！');
-return;
-}
-
-const reserveOrderId = 'PA-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
-const nowString = new Date().toLocaleString('zh-TW', { hour12: false});
-const copyLines = state.cart.map(i => `${i.product.name} x${i.quantity} ($${i.product.price * i.quantity})`).join('\n');
-const clipboardText = `\n訂單識別碼：${reserveOrderId}\n${copyLines}\n自填單應填商品金額：NT$ ${finance.subtotal.toLocaleString()} (${finance.isFreeShipping? '已達 $1,500 免運': '賣貨便另計運費 $38'})`;
-
-state.pendingMyshipPayload = {
-orderId: reserveOrderId,
-orderDate: nowString,
-clipboardText: clipboardText,
-reserved: false,
-cartItems: state.cart.map(i => ({ name: i.product.name, type: i.product.type, qty: i.quantity}))
-};
-
-try {
-await navigator.clipboard.writeText(clipboardText);
-} catch (clipErr) {}
-
-document.getElementById('myship-confirm-subtotal').innerText = `NT$ ${finance.subtotal.toLocaleString()}`;
-document.getElementById('myship-confirm-ship-note').innerText = finance.isFreeShipping
-? '🎉 您的商品小計已滿 NT$ 1,500！自填單請填入上方「商品金額」，賣貨便系統將自動套用免運優惠。'
-: '※ 請填入上方「商品金額（不含運費）」，賣貨便系統結帳時會自動加上運費 NT$ 38。';
-document.getElementById('myship-confirm-preview').innerText = clipboardText;
-
-toggleCartModal(false);
-document.getElementById('myship-confirm-modal').classList.remove('hidden');
-return;
-}
-
 // 情況 2：現貨選「匯款」或包含「海外預購」➔ 開啟對應表單
 document.getElementById('modal-subtotal').innerText = `NT$ ${finance.subtotal.toLocaleString()}`;
 document.getElementById('modal-shipping').innerText = finance.shippingFee === 0? 'NT$ 0 (免運)': `NT$ ${finance.shippingFee}`;
@@ -140,7 +105,7 @@ bannerEl.innerHTML = `
 </p>
 `;
 } else {
-titleEl.innerText = '填寫代購委託聯絡資料';
+titleEl.innerText = finance.effectiveMode === 'myship_direct' ? '填寫現貨訂購聯絡資料' : '填寫代購委託聯絡資料';
 shipLabel.innerText = '7-11 賣貨便運費 ($38，滿 $1,500 免運)';
 storeField.classList.add('hidden');
 storeInput.required = false;
