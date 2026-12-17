@@ -808,7 +808,7 @@
                 <div class="pt-2">
                     <button type="submit" id="submit-btn" class="w-full bg-line hover:bg-line-hover text-white py-3 rounded-xl font-bold text-xs transition shadow-md flex items-center justify-center space-x-1.5">
                         <i class="ph ph-paper-plane-tilt text-sm"></i>
-                        <span>下一步：產生訂單編號並前往 LINE@ 綁定</span>
+                        <span>送出訂單</span>
                     </button>
                 </div>
             </form>
@@ -822,8 +822,8 @@
                 <i class="ph ph-warning-bold"></i>
             </div>
             <div>
-                <span class="inline-block bg-rose-100 text-rose-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1">尚未完成最後一步！</span>
-                <h3 class="text-base font-bold text-stone-900">請完成匯款並綁定 LINE@</h3>
+                <span id="success-badge" class="inline-block bg-rose-100 text-rose-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-1">尚未完成最後一步！</span>
+                <h3 id="success-title" class="text-base font-bold text-stone-900">請完成匯款並綁定 LINE@</h3>
                 <p class="text-xs text-stone-500 mt-1">訂單編號：<span id="success-order-id" class="font-mono font-bold text-amber-800 text-sm"></span></p>
             </div>
 
@@ -842,7 +842,7 @@
                 </button>
             </div>
 
-            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-950 text-left space-y-1.5">
+            <div id="success-line-warn" class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-950 text-left space-y-1.5">
                 <p class="font-bold text-rose-800 flex items-center space-x-1">
                     <i class="ph ph-warning-octagon text-base"></i>
                     <span>未傳送訂單編號綁定 LINE 將視為「下單未完成」！</span>
@@ -851,9 +851,9 @@
                     點擊下方綠色按鈕傳送訂單編號後，系統會立即回覆您後續付款或到貨通知卡片！
                 </p>
             </div>
-            <div class="bg-rose-600 rounded-xl p-3.5 space-y-1">
+            <div id="success-wait-box" class="bg-rose-600 rounded-xl p-3.5 space-y-1">
                 <p class="text-white text-lg font-black leading-snug">⏳ 請在此頁等待賣場建立</p>
-                <p class="text-rose-100 text-sm font-bold">專屬賣貨便連結產生後會直接顯示在下方，點連結確認下單才算完成！</p>
+                <p class="text-rose-100 text-sm font-bold">專屬賣貨便連結約 1 分鐘內產生，會直接顯示在下方，點連結確認下單才算完成！</p>
             </div>
             <div id="success-myship-box" class="hidden">
                 <a id="success-myship-link" href="#" target="_blank" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3.5 rounded-xl text-base font-black flex items-center justify-center space-x-1.5 transition shadow-lg">

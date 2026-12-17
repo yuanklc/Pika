@@ -310,7 +310,12 @@ document.getElementById('success-order-id').innerText = confirmedOrder.orderId;
 
 const bankBox = document.getElementById('success-bank-box');
 const bankTextEl = document.getElementById('success-bank-text');
+const isMyshipMode = finance.effectiveMode === 'myship_direct';
+document.getElementById('success-wait-box').classList.toggle('hidden', !isMyshipMode);
+document.getElementById('success-line-warn').classList.toggle('hidden', isMyshipMode);
 if (isBankMode) {
+document.getElementById('success-badge').innerText = '尚未完成最後一步！';
+document.getElementById('success-title').innerText = '請完成匯款並綁定 LINE@';
 bankBox.classList.remove('hidden');
 document.getElementById('success-bank-amount').innerText = `應匯：NT$ ${verifiedTotal.toLocaleString()}`;
 bankTextEl.innerText = result.bankInfo || '請點擊下方按鈕前往 LINE@ 取得匯款帳號';
@@ -318,7 +323,14 @@ bankTextEl.dataset.account = result.bankAccount || '';
 document.getElementById('success-modal-desc').innerText =
 '請先複製上方純數字帳號完成匯款，並點擊下方綠色按鈕至 LINE@ 傳送訂單編號完成綁定與回報帳號後五碼！';
 document.getElementById('success-line-btn-label').innerText = '前往 LINE@ 綁定編號並回報後五碼';
+} else if (isMyshipMode) {
+document.getElementById('success-badge').innerText = '訂單已成立！';
+document.getElementById('success-title').innerText = '7-11 賣貨便貨到付款';
+bankBox.classList.add('hidden');
+document.getElementById('success-line-btn-label').innerText = '綁定 LINE@ 接收通知（選填）';
 } else {
+document.getElementById('success-badge').innerText = '尚未完成最後一步！';
+document.getElementById('success-title').innerText = '請綁定 LINE@ 接收到貨通知';
 bankBox.classList.add('hidden');
 bankTextEl.innerText = '';
 bankTextEl.dataset.account = '';
@@ -326,17 +338,18 @@ document.getElementById('success-modal-desc').innerText =
 '點擊下方綠色按鈕傳送訂單編號後，才算完成排單；商品抵台時將透過 LINE@ 傳送賣貨便下單連結給您！';
 document.getElementById('success-line-btn-label').innerText = '立即前往 LINE@ 傳送編號完成下單';
 }
+try { localStorage.setItem('pa_last_order', JSON.stringify({ orderId: confirmedOrder.orderId, phoneLast4: phone.slice(-4) })); } catch (e) {}
 
 document.getElementById('success-line-link').href = `https://line.me/R/oaMessage/${encodeURIComponent(MY_LINE_OA_ID)}/?${encodeURIComponent(confirmedOrder.orderId)}`;
 document.getElementById('order-success-modal').classList.remove('hidden');
-pollMyshipLink(confirmedOrder.orderId, phone);
+if (isMyshipMode) pollMyshipLink(confirmedOrder.orderId, phone);
 
 } catch (netErr) {
 console.error("發送訂單連線異常:", netErr);
 showToast("⚠️ 網路連線異常或伺服器忙碌中，訂單尚未建立，請稍後再試！");
 } finally {
 submitBtn.disabled = false;
-submitBtn.innerHTML = `<i class="ph ph-paper-plane-tilt text-sm"></i><span>下一步：產生訂單編號並前往 LINE@ 綁定</span>`;
+submitBtn.innerHTML = `<i class="ph ph-paper-plane-tilt text-sm"></i><span>送出訂單</span>`;
 }
 }
 
@@ -359,11 +372,11 @@ async function pollMyshipLink(orderId, phone) {
                 return;
             }
         } catch (e) { /* 繼續輪詢 */ }
-        if (tries >= 40) clearInterval(myshipPollTimer); // 最多等約 10 分鐘
+        if (tries >= 120) clearInterval(myshipPollTimer); // 最多等約 10 分鐘
     };
     check();
     clearInterval(myshipPollTimer);
-    myshipPollTimer = setInterval(check, 15000);
+    myshipPollTimer = setInterval(check, 5000);
 }
 
 export function closeSuccessModal() {

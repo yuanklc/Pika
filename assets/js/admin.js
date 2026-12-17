@@ -24,6 +24,15 @@ import { syncProductsFromSheet } from './products.js';
 // ==================== 買家自助「🔍 查訂單」邏輯 ====================
 export function toggleOrderLookupModal(open) {
     document.getElementById('order-lookup-modal').classList.toggle('hidden', !open);
+    if (open) {
+        try {
+            const last = JSON.parse(localStorage.getItem('pa_last_order') || 'null');
+            if (last) {
+                document.getElementById('lookup-order-id').value = last.orderId || '';
+                document.getElementById('lookup-phone-last4').value = last.phoneLast4 || '';
+            }
+        } catch (e) {}
+    }
 }
 
 export async function handleBuyerOrderLookup(e) {
