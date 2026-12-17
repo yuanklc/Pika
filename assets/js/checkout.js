@@ -312,6 +312,9 @@ const bankBox = document.getElementById('success-bank-box');
 const bankTextEl = document.getElementById('success-bank-text');
 const isMyshipMode = finance.effectiveMode === 'myship_direct';
 document.getElementById('success-wait-box').classList.toggle('hidden', !isMyshipMode);
+document.getElementById('success-myship-box').classList.add('hidden');
+document.getElementById('success-myship-link').href = '#';
+clearInterval(myshipPollTimer);
 document.getElementById('success-line-warn').classList.toggle('hidden', isMyshipMode);
 if (isBankMode) {
 document.getElementById('success-badge').innerText = '尚未完成最後一步！';
@@ -368,6 +371,7 @@ async function pollMyshipLink(orderId, phone) {
             if (data && data.order && data.order.myshipLink) {
                 linkEl.href = data.order.myshipLink;
                 box.classList.remove('hidden');
+                document.getElementById('success-wait-box').classList.add('hidden');
                 clearInterval(myshipPollTimer);
                 return;
             }
