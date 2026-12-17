@@ -363,7 +363,7 @@ async function pollMyshipLink(orderId, phone) {
     const check = async () => {
         tries++;
         try {
-            const res = await fetch(`${state.googleSheetUrl}?action=queryOrder&orderId=${encodeURIComponent(orderId)}&phoneLast4=${encodeURIComponent(phoneLast4)}`);
+            const res = await fetch(`${state.googleSheetUrl}?action=queryOrder&orderId=${encodeURIComponent(orderId)}&phoneLast4=${encodeURIComponent(phoneLast4)}`, { method: 'GET', redirect: 'follow' });
             const data = await res.json();
             if (data && data.order && data.order.myshipLink) {
                 linkEl.href = data.order.myshipLink;
