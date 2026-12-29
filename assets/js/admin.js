@@ -293,6 +293,8 @@ export function renderOrdersTable() {
                 <select onchange="changeOrderStatus('${safeOrderIdArg}', this.value)" class="text-xs font-semibold rounded-lg border border-stone-300 bg-white p-1.5 focus:ring-2 focus:ring-line focus:outline-none cursor-pointer">
                     <option value="NEW" ${order.status === 'NEW' ? 'selected' : ''}>新進訂單 (待確認)</option>
                     <option value="PURCHASING" ${order.status === 'PURCHASING' ? 'selected' : ''}>海外採購 / 已對帳備貨</option>
+                    <option value="AUTO_MYSHIP" ${order.status === 'AUTO_MYSHIP' ? 'selected' : ''}>自動開賣場 (擴充功能建賣場)</option>
+                    <option value="MYSHIP_OPENED" ${order.status === 'MYSHIP_OPENED' ? 'selected' : ''}>已開賣場 (連結已回填)</option>
                     <option value="FLIGHT" ${order.status === 'FLIGHT' ? 'selected' : ''}>國際空運抵台檢驗中 (發賣場卡)</option>
                     <option value="SHIPPED" ${order.status === 'SHIPPED' ? 'selected' : ''}>已出貨至 7-11 賣貨便</option>
                     <option value="COMPLETED" ${order.status === 'COMPLETED' ? 'selected' : ''}>買家已簽收 (完成交易)</option>
