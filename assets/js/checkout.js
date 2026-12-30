@@ -9,7 +9,7 @@
 // app.js 整合時須將本模組匯出函式掛上 window。
 
 import { state} from './state.js';
-import { MYSHIP_INSTOCK_URL, MY_LINE_OA_ID} from './config.js';
+import { MY_LINE_OA_ID} from './config.js';
 import { showToast} from './utils.js';
 import { calculateCartFinance, updateCartUI} from './cart.js';
 import { syncProductsFromSheet} from './products.js';
@@ -130,7 +130,8 @@ export async function executeMyshipReserveAndRedirect() {
 if (!state.pendingMyshipPayload) return;
 
 const goBtn = document.getElementById('myship-final-go-btn');
-const activeInstockUrl = (state.myshipStoreUrl && state.myshipStoreUrl.startsWith('http'))? state.myshipStoreUrl: MYSHIP_INSTOCK_URL;
+const activeInstockUrl = (state.myshipStoreUrl && state.myshipStoreUrl.startsWith('http'))? state.myshipStoreUrl: '';
+if (!activeInstockUrl) { showToast('賣場建立中，請稍候再試，或至 LINE 查訂單'); return; }
 
 try {
 await navigator.clipboard.writeText(state.pendingMyshipPayload.clipboardText);

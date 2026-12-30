@@ -4,8 +4,6 @@
 // 拆分後為維持功能必須原樣保留；未包含任何密碼或帳號。
 
 export const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxhcuPL99aT5FRGvnlWw7-hsu-HQQOJGIHey4nB5wfRZrYlfHSETxMmE4BMxYBeEfE/exec';
-export const MYSHIP_INSTOCK_URL = "https://myship.7-11.com.tw/cart/easy/GM2612020543239";
-export const MYSHIP_PREORDER_URL = "https://myship.7-11.com.tw/general/detail/GM2508203564365";
 
 export const SHIPPING_FEE_MYSHIP = 38;
 export const SHIPPING_FEE_BANK = 60;

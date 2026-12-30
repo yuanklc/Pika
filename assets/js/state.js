@@ -9,7 +9,7 @@
 // 非瀏覽器環境時預設 false）；app.js 於 window.onload 時可再依裝置
 // 寬度覆寫 state.isSeriesSidebarOpen，行為與原始 onload（行 2565-2568）一致。
 
-import { DEFAULT_SHEET_URL, MYSHIP_INSTOCK_URL } from './config.js';
+import { DEFAULT_SHEET_URL } from './config.js';
 
 export const state = {
     productsDatabase: [],
@@ -29,7 +29,7 @@ export const state = {
     adminClickCount: 0,
 
     googleSheetUrl: DEFAULT_SHEET_URL,
-    myshipStoreUrl: MYSHIP_INSTOCK_URL,
+    myshipStoreUrl: '',
 
     selectedInstockMode: 'myship_direct',
     pendingMyshipPayload: null,
