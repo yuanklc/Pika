@@ -81,8 +81,6 @@ import {
     setOrderTab,
     changeOrderStatus,
     refreshOrdersFromSheet,
-    saveAdminSettings,
-    testConnectionToSheet,
     toggleFaqModal
 } from './admin.js';
 
@@ -92,8 +90,6 @@ window.handleSecretAdminClick = handleSecretAdminClick;
 window.switchTab = switchTab;
 window.toggleOrderLookupModal = toggleOrderLookupModal;
 window.toggleFaqModal = toggleFaqModal;
-window.testConnectionToSheet = testConnectionToSheet;
-window.saveAdminSettings = saveAdminSettings;
 window.refreshOrdersFromSheet = refreshOrdersFromSheet;
 window.setOrderTab = setOrderTab;
 window.handleBuyerOrderLookup = handleBuyerOrderLookup;
@@ -149,19 +145,8 @@ window.onload = function () {
         if (el) el.href = baseLineUrl;
     });
 
-    const cachedSheetUrl = localStorage.getItem('pa_sheet_url');
-    if (cachedSheetUrl && cachedSheetUrl.includes('/exec')) {
-        state.googleSheetUrl = cachedSheetUrl;
-    }
-    const cachedMyshipUrl = localStorage.getItem('pa_myship_url');
-    if (cachedMyshipUrl && cachedMyshipUrl.startsWith('http')) {
-        state.myshipStoreUrl = cachedMyshipUrl;
-    }
-
-    const input = document.getElementById('sheet-app-url');
-    if (input && state.googleSheetUrl) input.value = state.googleSheetUrl;
-    const myshipInput = document.getElementById('myship-store-url');
-    if (myshipInput && state.myshipStoreUrl) myshipInput.value = state.myshipStoreUrl;
+    localStorage.removeItem('pa_sheet_url');
+    localStorage.removeItem('pa_myship_url');
 
     try {
         const savedBuyer = JSON.parse(localStorage.getItem('pa_buyer_info') || '{}');

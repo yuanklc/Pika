@@ -187,23 +187,18 @@ export function lockAdminMode() {
 
 export function switchTab(tab) {
     const vStore = document.getElementById('view-store');
-    const vSheet = document.getElementById('view-sheet');
     const vAdmin = document.getElementById('view-admin');
     const bStore = document.getElementById('nav-btn-store');
-    const bSheet = document.getElementById('nav-btn-sheet');
     const bAdmin = document.getElementById('nav-btn-admin');
 
-    [vStore, vSheet, vAdmin].forEach(el => el.classList.add('hidden'));
-    [bStore, bSheet, bAdmin].forEach(btn => {
+    [vStore, vAdmin].forEach(el => el.classList.add('hidden'));
+    [bStore, bAdmin].forEach(btn => {
         if (btn) btn.className = "px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900";
     });
 
     if (tab === 'store') {
         vStore.classList.remove('hidden');
         if (bStore) bStore.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm";
-    } else if (tab === 'sheet') {
-        vSheet.classList.remove('hidden');
-        if (bSheet) bSheet.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm";
     } else {
         vAdmin.classList.remove('hidden');
         if (bAdmin) bAdmin.className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm";
@@ -470,92 +465,6 @@ export async function refreshOrdersFromSheet() {
     }
 }
 
-export function saveAdminSettings() {
-    const urlInput = document.getElementById('sheet-app-url');
-    const myshipInput = document.getElementById('myship-store-url');
-    state.googleSheetUrl = urlInput.value.trim();
-    state.myshipStoreUrl = myshipInput.value.trim();
-    localStorage.setItem('pa_sheet_url', state.googleSheetUrl);
-    localStorage.setItem('pa_myship_url', state.myshipStoreUrl);
-    showToast('✅ 端點與賣貨便網址配置已儲存！');
-    syncProductsFromSheet();
-}
-
 export function toggleFaqModal(open) {
     document.getElementById('faq-modal').classList.toggle('hidden', !open);
-}
-
-export async function testConnectionToSheet() {
-    const url = document.getElementById('sheet-app-url').value.trim();
-    const resultBox = document.getElementById('conn-result-box');
-    const testBtn = document.getElementById('test-conn-btn');
-
-    if (!url) {
-        resultBox.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs space-y-1";
-        resultBox.innerHTML = `<div class="font-bold flex items-center space-x-1"><i class="ph ph-warning-circle text-base"></i><span>請先輸入 Apps Script 網址！</span></div><p>請貼上結尾為 <code>/exec</code> 的網頁應用程式網址後再點擊測試。</p>`;
-        resultBox.classList.remove('hidden');
-        return;
-    }
-
-    if (!url.includes('/exec')) {
-        resultBox.className = "p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs space-y-1";
-        resultBox.innerHTML = `<div class="font-bold flex items-center space-x-1"><i class="ph ph-x-circle text-base"></i><span>網址格式不正確</span></div><p>您的網址未包含 <code>/exec</code>（請勿使用測試用的 <code>/dev</code> 網址）。</p>`;
-        resultBox.classList.remove('hidden');
-        return;
-    }
-
-    testBtn.disabled = true;
-    testBtn.innerHTML = `<i class="ph ph-spinner animate-spin"></i><span>連線測試中...</span>`;
-    resultBox.className = "p-4 rounded-xl border border-stone-200 bg-stone-50 text-stone-700 text-xs";
-    resultBox.innerHTML = `<div class="flex items-center space-x-2"><i class="ph ph-spinner animate-spin text-base"></i><span>正在向 Google Apps Script 端點發送測試請求...</span></div>`;
-    resultBox.classList.remove('hidden');
-
-    try {
-        const testUrl = url + (url.includes('?') ? '&' : '?') + 'action=ping';
-        const res = await fetch(testUrl, { method: 'GET', redirect: 'follow' });
-        const text = await res.text();
-        
-        let data = null;
-        try { data = JSON.parse(text); } catch (parseErr) {}
-
-        if (data && data.status === "online") {
-            resultBox.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs space-y-1";
-            resultBox.innerHTML = `
-                <div class="font-bold text-emerald-800 flex items-center space-x-1.5 text-sm">
-                    <i class="ph ph-check-circle text-lg text-emerald-600"></i>
-                    <span>🎉 端點連線成功！(品牌：${escapeHtml(data.brand || 'Pika__Ann')})</span>
-                </div>
-                <p class="text-emerald-800">Google Apps Script 後端已正常在線運作，請記得點擊右下角「儲存端點配置」。</p>
-            `;
-            showToast("🎉 端點連線測試成功！");
-        } else {
-            resultBox.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-xs space-y-1";
-            resultBox.innerHTML = `
-                <div class="font-bold text-emerald-800 flex items-center space-x-1.5 text-sm">
-                    <i class="ph ph-check-circle text-lg text-emerald-600"></i>
-                    <span>✅ 端點伺服器有回應！(HTTP ${res.status})</span>
-                </div>
-                <p class="text-emerald-800">網址可正常連通！請記得點擊右下角「儲存端點配置」，即可開始測試前台下單。</p>
-            `;
-            showToast("✅ 端點連線正常！");
-        }
-    } catch (e) {
-        resultBox.className = "p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-xs space-y-1.5";
-        resultBox.innerHTML = `
-            <div class="font-bold text-rose-800 flex items-center space-x-1.5 text-sm">
-                <i class="ph ph-warning-octagon text-lg text-rose-600"></i>
-                <span>❌ 連線受阻或權限未開放</span>
-            </div>
-            <p>瀏覽器無法讀取該網址回應，請檢查以下兩點：</p>
-            <ul class="list-disc pl-4 space-y-0.5 text-rose-900">
-                <li>Apps Script 部署時，「誰可以存取」是否已設為 <strong>「所有人 (Anyone)」</strong>？</li>
-                <li>是否已將修改後的 <code>Code.gs</code> 建立<strong>「新版本 (New version)」</strong>重新部署？</li>
-            </ul>
-            <div class="text-[10px] font-mono bg-white/80 p-1.5 rounded text-rose-700">錯誤細節：${escapeHtml(e.toString())}</div>
-        `;
-        showToast("❌ 端點連線測試失敗");
-    } finally {
-        testBtn.disabled = false;
-        testBtn.innerHTML = `<i class="ph ph-plugs-connected"></i><span>測試端點連線狀態</span>`;
-    }
 }
