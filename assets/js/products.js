@@ -346,6 +346,26 @@ export function switchCardImage(prodName, newIndex) {
     });
 }
 
+
+// ==================== 規格選項（同品名不同款式合併一張卡） ====================
+// 命名規則：「品名-款式」，同品名且至少 2 款自動合併；試算表仍是各款獨立 SKU，
+// 名額/庫存各自扣減，購物車與後端完全不變。單一商品含「-」不會被合併。
+export function splitVariantName(name) {
+    const idx = String(name || '').lastIndexOf('-');
+    if (idx <= 0 || idx === name.length - 1) return null;
+    return { base: name.slice(0, idx), variant: name.slice(idx + 1) };
+}
+
+export function getVariantGroup(product) {
+    const split = splitVariantName(product && product.name);
+    if (!split) return [product];
+    const group = state.productsDatabase.filter(p => {
+        const sp = splitVariantName(p.name);
+        return sp && sp.base === split.base && p.type === product.type;
+    });
+    return group.length > 1 ? group : [product];
+}
+
 export function renderProducts() {
     syncActiveSeriesBar();
     const grid = document.getElementById('products-grid');
@@ -408,16 +428,44 @@ export function renderProducts() {
         return;
     }
 
-    filtered.forEach(p => {
+    // 同品名多款式合併成一張卡，代表款優先選未售完者
+    const displayItems = [];
+    const seenGroups = new Set();
+    filtered.forEach(item => {
+        const group = getVariantGroup(item);
+        if (group.length > 1) {
+            const base = splitVariantName(item.name).base;
+            if (seenGroups.has(base)) return;
+            seenGroups.add(base);
+            const inFiltered = group.filter(g => filtered.some(f => f.name === g.name));
+            const rep = inFiltered.find(g => !isSoldOutProduct(g)) || inFiltered[0] || item;
+            displayItems.push({ ...rep, _variants: group });
+        } else {
+            displayItems.push({ ...item, _variants: [item] });
+        }
+    });
+
+    displayItems.forEach(p => {
+        const variants = p._variants || [p];
+        const isGroup = variants.length > 1;
+        const displayName = isGroup ? splitVariantName(p.name).base : p.name;
         const isPreorder = p.type === 'preorder';
-        const remaining = getRemainingStock(p);
+        const remaining = isGroup
+            ? variants.reduce((sum, v) => sum + Math.max(0, getRemainingStock(v)), 0)
+            : getRemainingStock(p);
         // 售完 = 庫存 <= 0 且非預購。預購商品即使庫存為 0，仍維持預購顯示與價格。
-        const isSoldOut = isSoldOutProduct(p);
+        const isSoldOut = isGroup ? variants.every(v => isSoldOutProduct(v)) : isSoldOutProduct(p);
         const stockDisplayText = isSoldOut
             ? '⚡ 已售完 (剩 0 件)'
-            : isPreorder
-                ? `✈️ 海外預購 (剩 ${remaining} 件)`
-                : `現貨 24H 寄出 (剩 ${remaining} 件)`;
+            : isGroup
+                ? `${isPreorder ? '✈️ 海外預購' : '現貨 24H 寄出'} (${variants.length} 款可選 · 共剩 ${remaining} 件)`
+                : isPreorder
+                    ? `✈️ 海外預購 (剩 ${remaining} 件)`
+                    : `現貨 24H 寄出 (剩 ${remaining} 件)`;
+        const groupPrices = variants.map(v => Number(v.price) || 0);
+        const priceDisplay = isGroup && Math.min(...groupPrices) !== Math.max(...groupPrices)
+            ? `NT$${Math.min(...groupPrices).toLocaleString()} 起`
+            : `NT$${p.price.toLocaleString()}`;
 
         const imgs = getProductImages(p);
         const hasMultiple = imgs.length > 1;
@@ -507,14 +555,16 @@ export function renderProducts() {
         }`;
 
         if (!isSoldOut) {
-            infoBox.onclick = () => addToCartByName(p.name);
+            infoBox.onclick = isGroup
+                ? () => openGalleryModal(p.name, state.cardImageIndices[p.name] || 0)
+                : () => addToCartByName(p.name);
         }
 
         infoBox.innerHTML = `
             <div>
                 ${seriesBadgesHtml}
                 <h3 class="font-bold text-xs text-stone-900 line-clamp-2 leading-snug group-hover:text-amber-700 transition" title="${escapedNameAttr}">
-                    ${escapeHtml(p.name)}
+                    ${escapeHtml(displayName)}
                 </h3>
                 <p class="text-[11px] text-stone-500 mt-1 line-clamp-1">${escapeHtml(p.description)}</p>
                 <p class="text-[11px] font-semibold mt-1.5 ${isSoldOut ? 'text-stone-400' : (isPreorder ? 'text-amber-700' : 'text-emerald-700')}">${stockDisplayText}</p>
@@ -524,11 +574,11 @@ export function renderProducts() {
                     ? `<div><span class="text-sm font-bold text-stone-500">已售完</span></div>`
                     : `<div>
                     ${p.originalPrice > p.price ? `<span class="text-[10px] text-stone-400 line-through block leading-none">NT$${p.originalPrice}</span>` : ''}
-                    <span class="text-sm font-bold text-stone-900 font-mono">NT$${p.price.toLocaleString()}</span>
+                    <span class="text-sm font-bold text-stone-900 font-mono">${priceDisplay}</span>
                 </div>`}
                 <span class="${isSoldOut ? 'bg-stone-200 text-stone-500' : 'bg-stone-900 group-hover:bg-amber-600 text-white'} text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-xs flex items-center space-x-1">
                     <i class="ph ph-bag-simple-bold"></i>
-                    <span>${isSoldOut ? '售完' : '加入'}</span>
+                    <span>${isSoldOut ? '售完' : (isGroup ? '選規格' : '加入')}</span>
                 </span>
             </div>
         `;
@@ -581,6 +631,35 @@ export function openGalleryModal(productName, startIndex = 0, opts = {}) {
         seriesBox.innerHTML = (Array.isArray(prod.series) && prod.series.length > 0)
             ? prod.series.map(tag => `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">#${escapeHtml(tag)}</span>`).join('')
             : '';
+    }
+
+    // 規格選項：同品名多款式時顯示款式按鈕，點選切換該款價格/名額
+    const variantBox = document.getElementById('gallery-variants');
+    if (variantBox) {
+        const group = getVariantGroup(prod);
+        if (group.length > 1) {
+            variantBox.classList.remove('hidden');
+            variantBox.innerHTML = `<p class="text-[11px] font-bold text-stone-700 mb-1.5">選擇規格</p><div class="flex flex-wrap gap-1.5"></div>`;
+            const chipWrap = variantBox.querySelector('div');
+            group.forEach(v => {
+                const vSplit = splitVariantName(v.name);
+                const vSoldOut = isSoldOutProduct(v);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.disabled = vSoldOut;
+                chip.className = v.name === prod.name
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white border border-stone-900'
+                    : vSoldOut
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-400 border border-stone-200 line-through cursor-not-allowed'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-stone-700 border border-stone-300 hover:border-amber-500 hover:text-amber-700 transition';
+                chip.textContent = vSoldOut ? `${vSplit.variant}（售完）` : `${vSplit.variant}（剩 ${getRemainingStock(v)}）`;
+                chip.onclick = () => openGalleryModal(v.name, 0);
+                chipWrap.appendChild(chip);
+            });
+        } else {
+            variantBox.classList.add('hidden');
+            variantBox.innerHTML = '';
+        }
     }
 
     const addBtn = document.getElementById('gallery-add-btn');
